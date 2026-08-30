@@ -153,7 +153,7 @@ function syntaxDiagnostic(xml: string): GpxDiagnostic | null {
     return null;
   }
   return {
-    code: issue.message.startsWith("DOCTYPE") ? "UNSUPPORTED_XML_FEATURE" : "MALFORMED_XML",
+    code: /<!DOCTYPE\s/i.test(xml) ? "UNSUPPORTED_XML_FEATURE" : "MALFORMED_XML",
     severity: "error",
     message: issue.message,
     ...(issue.line === null ? {} : { line: issue.line }),
@@ -177,7 +177,7 @@ export function parseGpx(xml: string): ParseGpxResult {
         {
           code: "MALFORMED_XML",
           severity: "error",
-          message: error instanceof Error ? error.message : "Unable to parse XML.",
+          message: error instanceof Error ? error.message : "Не удалось разобрать XML.",
         },
       ],
     };
@@ -221,7 +221,7 @@ export function parseGpxBytes(bytes: Uint8Array): ParseGpxResult {
         {
           code: "MALFORMED_XML",
           severity: "error",
-          message: error instanceof Error ? error.message : "Unable to decode GPX input.",
+          message: error instanceof Error ? error.message : "Не удалось декодировать GPX-файл.",
         },
       ],
     };

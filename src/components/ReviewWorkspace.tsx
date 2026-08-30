@@ -27,7 +27,7 @@ interface ReviewWorkspaceProps {
 const INITIAL_VISIBILITY: MapLayerVisibility = { original: true, simplified: true, loops: true, result: false };
 
 function formatDistance(metres: number): string {
-  return metres >= 1000 ? `${(metres / 1000).toFixed(2)} km` : `${Math.round(metres)} m`;
+  return metres >= 1000 ? `${(metres / 1000).toFixed(2)} км` : `${Math.round(metres)} м`;
 }
 
 export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, optionIssues, onLoopToggle, onOptionChange, onAnalyze, onCancelAnalyze, onOpenFiles, onSave, exporting, analyzing, progress, lastExport, error }: ReviewWorkspaceProps) {
@@ -46,30 +46,30 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
   return (
     <section className="review-workspace" aria-labelledby="review-heading">
       <header className="review-toolbar">
-        <div><h1 id="review-heading">Review detected loops</h1><p>{fileCount} file(s) · {pointCount.toLocaleString()} simplified points</p></div>
-        <div className="review-counts"><strong>{model.loops.length}</strong> detected <span>·</span> <strong>{selectedLoopIds.size}</strong> selected</div>
+        <div><h1 id="review-heading">Проверка найденных петель</h1><p>файлов: {fileCount} · точек после упрощения: {pointCount.toLocaleString("ru-RU")}</p></div>
+        <div className="review-counts">найдено: <strong>{model.loops.length}</strong> <span>·</span> выбрано: <strong>{selectedLoopIds.size}</strong></div>
         <div className="review-actions">
-          <button type="button" disabled={exporting || analyzing} onClick={onOpenFiles}>Open new files</button>
-          <button className="save-button" type="button" disabled={exporting || analyzing} onClick={onSave}>{exporting ? "Saving…" : lastExport === null ? "Save result as…" : "Save another copy"}</button>
+          <button type="button" disabled={exporting || analyzing} onClick={onOpenFiles}>Открыть другие файлы</button>
+          <button className="save-button" type="button" disabled={exporting || analyzing} onClick={onSave}>{exporting ? "Сохранение…" : lastExport === null ? "Сохранить результат как…" : "Сохранить ещё одну копию"}</button>
         </div>
       </header>
       {error === null ? null : <div className="review-notice review-notice--error" role="alert">{error}</div>}
-      {lastExport === null ? null : <div className="review-notice review-notice--success" role="status"><strong>Saved {lastExport.name}</strong><span title={lastExport.path}>{lastExport.path}</span></div>}
+      {lastExport === null ? null : <div className="review-notice review-notice--success" role="status"><strong>Сохранено: {lastExport.name}</strong><span title={lastExport.path}>{lastExport.path}</span></div>}
       <div className="review-body">
         <TrackMap model={model} visibility={visibility} onLoopFocus={focusLoop} focusedLoop={focusedLoop} />
         <aside className="review-sidebar">
           <section className="loop-search-settings" aria-labelledby="loop-search-heading">
-            <h2 id="loop-search-heading">Loop search</h2>
+            <h2 id="loop-search-heading">Поиск петель</h2>
             <div className="loop-search-grid">
               {([
-                ["minimumLoopLengthMetres", "Minimum length"],
-                ["maximumLoopLengthMetres", "Maximum length"],
-                ["loopClosureThresholdMetres", "Closure threshold"],
+                ["minimumLoopLengthMetres", "Мин. длина"],
+                ["maximumLoopLengthMetres", "Макс. длина"],
+                ["loopClosureThresholdMetres", "Замыкание"],
               ] as const).map(([field, label]) => {
                 const issue = optionIssues.find((candidate) => candidate.field === field);
                 return (
                   <label key={field}>
-                    <span>{label} <small>m</small></span>
+                    <span>{label} <small>м</small></span>
                     <input type="number" min="0" step="1" disabled={analyzing || exporting} value={Number.isNaN(options[field]) ? "" : options[field]} onChange={(event) => onOptionChange(field, event.currentTarget.value)} aria-invalid={issue !== undefined} />
                     {issue === undefined ? null : <em>{issue.message}</em>}
                   </label>
@@ -77,22 +77,22 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
               })}
             </div>
             <div className="loop-search-actions">
-              <button type="button" disabled={analyzing || exporting} onClick={onAnalyze}>{analyzing ? "Searching…" : "Search again"}</button>
-              {analyzing ? <button type="button" onClick={onCancelAnalyze}>Cancel</button> : null}
+              <button type="button" disabled={analyzing || exporting} onClick={onAnalyze}>{analyzing ? "Поиск…" : "Найти заново"}</button>
+              {analyzing ? <button type="button" onClick={onCancelAnalyze}>Отменить</button> : null}
             </div>
             {analyzing && progress !== null ? <div className="loop-search-progress" role="status"><progress max={Math.max(progress.total, 1)} value={progress.completed} /><span>{progress.completed} / {progress.total}</span></div> : null}
           </section>
           <section className="layer-controls" aria-labelledby="layers-heading">
-            <h2 id="layers-heading">Layers</h2>
+            <h2 id="layers-heading">Слои</h2>
             {([
-              ["simplified", "Simplified track"], ["original", "Original track"], ["loops", "Detected loops"], ["result", "Result preview"],
+              ["original", "Исходный трек"], ["simplified", "Упрощённый трек"], ["loops", "Найденные петли"], ["result", "Итоговый трек"],
             ] as const).map(([layer, label]) => (
               <label key={layer}><input type="checkbox" checked={visibility[layer]} onChange={() => toggleLayer(layer)} /><span className={`layer-swatch layer-swatch--${layer}`} />{label}</label>
             ))}
           </section>
           <section className="loop-browser" aria-labelledby="loops-heading">
-            <div className="loop-browser-heading"><h2 id="loops-heading">Detected loops</h2><span>Length · Closure</span></div>
-            {model.loops.length === 0 ? <p className="no-loops">No loops were detected with these settings.</p> : (
+            <div className="loop-browser-heading"><h2 id="loops-heading">Найденные петли</h2><span>Длина · Замыкание</span></div>
+            {model.loops.length === 0 ? <p className="no-loops">С текущими настройками петли не найдены.</p> : (
               <ol className="loop-list">
                 {model.loops.map((loop) => (
                   <li
@@ -104,9 +104,9 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
                     }}
                   >
                     <div className="loop-row">
-                      <input aria-label={`Select ${loop.label}`} type="checkbox" checked={loop.selected} onChange={() => onLoopToggle(loop.loopId)} />
+                      <input aria-label={`Выбрать ${loop.label}`} type="checkbox" checked={loop.selected} onChange={() => onLoopToggle(loop.loopId)} />
                       <button className="loop-focus-button" type="button" onClick={() => focusLoop(loop.loopId)}>
-                        <span className="loop-number">{loop.label.replace("Loop ", "")}</span>
+                        <span className="loop-number">{loop.label.replace("Петля ", "")}</span>
                         <span className="loop-name">{loop.label}</span>
                         <span className="loop-metric">{formatDistance(loop.pathLengthMetres)}<small>{formatDistance(loop.closureDistanceMetres)}</small></span>
                       </button>
@@ -117,9 +117,9 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
             )}
           </section>
           <footer className="selection-summary">
-            <strong>{selectedLoopIds.size} {selectedLoopIds.size === 1 ? "loop" : "loops"} selected</strong>
-            <span>{formatDistance(selectedLength)} total length</span>
-            <p>Selected loops will be removed from the result.</p>
+            <strong>Выбрано петель: {selectedLoopIds.size}</strong>
+            <span>Общая длина: {formatDistance(selectedLength)}</span>
+            <p>Выбранные петли будут удалены из итогового трека.</p>
           </footer>
         </aside>
       </div>

@@ -28,7 +28,7 @@ describe("GPX validation", () => {
         {
           code: "UNSUPPORTED_XML_FEATURE",
           severity: "error",
-          message: "DOCTYPE declarations are not supported in GPX files.",
+          message: "Объявления DOCTYPE в GPX-файлах не поддерживаются.",
         },
       ],
     });

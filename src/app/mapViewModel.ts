@@ -68,7 +68,7 @@ export function buildMapViewModel(
       const segment = segmentsById.get(loop.segmentId);
       return {
         loopId: loop.id,
-        label: `Loop ${index + 1}`,
+        label: `Петля ${index + 1}`,
         positions: (segment?.points.slice(loop.startIndex, loop.endIndex + 1) ?? []).map(
           (point) => [point.latitude, point.longitude],
         ),

@@ -27,9 +27,9 @@ export function validateProcessingOptions(options: ProcessingOptions): Processin
   const issues: ProcessingOptionIssue[] = [];
   for (const [field, value] of Object.entries(options) as [ProcessingOptionName, number][]) {
     if (!Number.isFinite(value)) {
-      issues.push({ field, message: "Value must be finite." });
+      issues.push({ field, message: "Введите конечное число." });
     } else if (value < 0) {
-      issues.push({ field, message: "Value must not be negative." });
+      issues.push({ field, message: "Значение не может быть отрицательным." });
     }
   }
 
@@ -37,7 +37,7 @@ export function validateProcessingOptions(options: ProcessingOptions): Processin
     Number.isFinite(options.maximumLoopLengthMetres) &&
     options.maximumLoopLengthMetres === 0
   ) {
-    issues.push({ field: "maximumLoopLengthMetres", message: "Maximum length must be positive." });
+    issues.push({ field: "maximumLoopLengthMetres", message: "Максимальная длина должна быть больше нуля." });
   }
   if (
     Number.isFinite(options.loopClosureThresholdMetres) &&
@@ -45,13 +45,13 @@ export function validateProcessingOptions(options: ProcessingOptions): Processin
   ) {
     issues.push({
       field: "loopClosureThresholdMetres",
-      message: "Closure threshold must be positive.",
+      message: "Порог замыкания должен быть больше нуля.",
     });
   }
   if (options.minimumLoopLengthMetres > options.maximumLoopLengthMetres) {
     issues.push({
       field: "minimumLoopLengthMetres",
-      message: "Minimum loop length must not exceed maximum loop length.",
+      message: "Минимальная длина не должна превышать максимальную.",
     });
   }
 

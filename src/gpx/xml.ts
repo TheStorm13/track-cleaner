@@ -74,11 +74,11 @@ function syntaxIssue(result: unknown): XmlSyntaxIssue | null {
     return null;
   }
   if (!isRecord(result) || !isRecord(result.err)) {
-    return { message: "Invalid XML.", line: null, column: null };
+    return { message: "Некорректный XML.", line: null, column: null };
   }
 
   return {
-    message: typeof result.err.msg === "string" ? result.err.msg : "Invalid XML.",
+    message: typeof result.err.msg === "string" ? result.err.msg : "Некорректный XML.",
     line: typeof result.err.line === "number" ? result.err.line : null,
     column: typeof result.err.col === "number" ? result.err.col : null,
   };
@@ -87,7 +87,7 @@ function syntaxIssue(result: unknown): XmlSyntaxIssue | null {
 export function validateXmlSyntax(xml: string): XmlSyntaxIssue | null {
   if (/<!DOCTYPE\s/i.test(xml)) {
     return {
-      message: "DOCTYPE declarations are not supported in GPX files.",
+      message: "Объявления DOCTYPE в GPX-файлах не поддерживаются.",
       line: null,
       column: null,
     };

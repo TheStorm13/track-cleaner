@@ -45,7 +45,7 @@ export async function openAndReadGpxFiles(
         name,
         status: "error",
         code: "FILE_READ_ERROR",
-        message: "The file could not be read.",
+        message: "Не удалось прочитать файл.",
         technicalDetail: technicalDetail(error),
         diagnostics: [],
       });
@@ -60,7 +60,7 @@ export async function openAndReadGpxFiles(
         name,
         status: "error",
         code: "GPX_PARSE_ERROR",
-        message: parsed.diagnostics[0]?.message ?? "The file is not valid GPX.",
+        message: parsed.diagnostics[0]?.message ?? "Файл не является корректным GPX.",
         diagnostics: parsed.diagnostics,
       });
       continue;
@@ -126,12 +126,12 @@ export async function saveProcessingResult(
   try {
     path = await access.selectSavePath(suggestedExportName(files));
   } catch (error) {
-    return { status: "error", error: { code: "EXPORT_ERROR", message: "The Save As dialog could not be opened. Try again.", technicalDetail: technicalDetail(error) } };
+    return { status: "error", error: { code: "EXPORT_ERROR", message: "Не удалось открыть окно сохранения. Попробуйте ещё раз.", technicalDetail: technicalDetail(error) } };
   }
   if (path === null) return { status: "cancelled" };
   const normalizedTarget = path.replaceAll("\\", "/").toLowerCase();
   if (files.some((file) => file.path.replaceAll("\\", "/").toLowerCase() === normalizedTarget)) {
-    return { status: "error", error: { code: "EXPORT_ERROR", message: "Choose a different filename. Source GPX files are never overwritten.", technicalDetail: `Save target matches input: ${path}` } };
+    return { status: "error", error: { code: "EXPORT_ERROR", message: "Выберите другое имя файла. Исходные GPX-файлы не перезаписываются.", technicalDetail: `Путь сохранения совпадает с исходным: ${path}` } };
   }
   try {
     const finalTrack = cutSelectedLoops(result.simplifiedTrack, result.loops, selectedLoopIds).track;
@@ -139,6 +139,6 @@ export async function saveProcessingResult(
     await access.writeSelectedFile(path, bytes);
     return { status: "saved", path, name: displayNameFromPath(path) };
   } catch (error) {
-    return { status: "error", error: { code: "EXPORT_ERROR", message: "The GPX file was not saved. Choose another location or try again.", technicalDetail: `${path}: ${technicalDetail(error)}` } };
+    return { status: "error", error: { code: "EXPORT_ERROR", message: "Не удалось сохранить GPX-файл. Выберите другое место или попробуйте ещё раз.", technicalDetail: `${path}: ${technicalDetail(error)}` } };
   }
 }

@@ -64,6 +64,6 @@ describe("native open/read workflow", () => {
 
     const failing: NativeExportAccess = { selectSavePath: vi.fn().mockResolvedValue("/output/cleaned.gpx"), writeSelectedFile: vi.fn().mockRejectedValue(new Error("read-only target")) };
     const failed = await saveProcessingResult(files, result, new Set(), failing);
-    expect(failed).toMatchObject({ status: "error", error: { message: "The GPX file was not saved. Choose another location or try again." } });
+    expect(failed).toMatchObject({ status: "error", error: { message: "Не удалось сохранить GPX-файл. Выберите другое место или попробуйте ещё раз." } });
   });
 });

@@ -61,7 +61,7 @@ export function TrackMap({ model, visibility, onLoopFocus, focusedLoop }: TrackM
   return (
     <div className="track-map-frame">
       <MapContainer className="track-map" bounds={initialBounds} center={[0, 0]} zoom={2} maxZoom={19} zoomControl attributionControl zoomAnimation={false} fadeAnimation={false}>
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} maxNativeZoom={19} updateWhenZooming keepBuffer={4} />
+        <TileLayer attribution='&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} maxNativeZoom={19} updateWhenZooming keepBuffer={4} />
         <ScaleControl imperial={false} />
         <MapController bounds={model.bounds} fitRequest={fitRequest} focusPositions={focusPositions} focusRequest={focusedLoop?.request ?? 0} />
         {(["original", "simplified", "result"] as const).map((variant) =>
@@ -82,12 +82,12 @@ export function TrackMap({ model, visibility, onLoopFocus, focusedLoop }: TrackM
               opacity={1}
               className={`loop-map-label${loop.selected ? " is-selected" : ""}`}
             >
-              {loop.label.replace(/^Loop\s+/i, "")}
+              {loop.label.replace(/^Петля\s+/i, "")}
             </Tooltip>
           </Polyline>
         )) : null}
       </MapContainer>
-      <button className="fit-route-button" type="button" onClick={() => setFitRequest((value) => value + 1)}>Fit route</button>
+      <button className="fit-route-button" type="button" onClick={() => setFitRequest((value) => value + 1)}>Показать весь трек</button>
     </div>
   );
 }

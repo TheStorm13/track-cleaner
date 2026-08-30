@@ -8,9 +8,9 @@ import { App } from "./App";
 describe("App", () => {
   it("renders the native GPX workflow empty state", () => {
     const markup = renderToStaticMarkup(<App />);
-    expect(markup).toContain("Prepare GPX tracks");
-    expect(markup).toContain("Open GPX files");
-    expect(markup).toContain("No tracks loaded");
-    expect(markup).not.toContain("Save result");
+    expect(markup).toContain("Подготовка GPX-треков");
+    expect(markup).toContain("Открыть GPX-файлы");
+    expect(markup).toContain("Треки не загружены");
+    expect(markup).not.toContain("Сохранить результат");
   });
 });

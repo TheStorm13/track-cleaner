@@ -38,7 +38,7 @@ export function App() {
     } catch (error) {
       dispatch({
         type: "loading-failed",
-        error: { code: "FILE_READ_ERROR", message: "The file dialog could not be opened. Try again.", technicalDetail: error instanceof Error ? error.message : String(error) },
+        error: { code: "FILE_READ_ERROR", message: "Не удалось открыть окно выбора файлов. Попробуйте ещё раз.", technicalDetail: error instanceof Error ? error.message : String(error) },
       });
     }
   }
@@ -65,7 +65,7 @@ export function App() {
       } else {
         dispatch({
           type: "processing-failed",
-          error: { code: "PROCESSING_ERROR", message: "Analysis failed. Source files were not changed.", technicalDetail: error instanceof Error ? error.message : String(error) },
+          error: { code: "PROCESSING_ERROR", message: "Не удалось выполнить анализ. Исходные файлы не изменены.", technicalDetail: error instanceof Error ? error.message : String(error) },
         });
       }
     }
@@ -84,7 +84,7 @@ export function App() {
     <main className="app-shell">
       <header className="titlebar">
         <RouteMark />
-        <span className="product-name">GPX Cleaner</span>
+        <span className="product-name">Очистка GPX</span>
       </header>
 
       {(["processing", "review", "exporting", "completed"] as const).includes(session.phase as "processing" | "review" | "exporting" | "completed") && session.result !== null ? (
@@ -109,12 +109,12 @@ export function App() {
       ) : <section className="workspace" aria-labelledby="workspace-heading">
         <div className="workspace-heading">
           <div>
-            <p className="eyebrow">Native desktop workflow</p>
-            <h1 id="workspace-heading">Prepare GPX tracks</h1>
-            <p>Open one or more files, check their status, then run the approved cleaning pipeline.</p>
+            <p className="eyebrow">Настольное приложение</p>
+            <h1 id="workspace-heading">Подготовка GPX-треков</h1>
+            <p>Откройте один или несколько файлов, проверьте их и запустите обработку.</p>
           </div>
           <button className="primary-button" type="button" disabled={isBusy} onClick={handleOpen}>
-            {session.phase === "loading" ? "Opening…" : session.files.length > 0 ? "Open new files" : "Open GPX files"}
+            {session.phase === "loading" ? "Открытие…" : session.files.length > 0 ? "Открыть другие файлы" : "Открыть GPX-файлы"}
           </button>
         </div>
 
@@ -123,39 +123,39 @@ export function App() {
         {session.files.length === 0 ? (
           <div className="empty-panel">
             <RouteMark />
-            <h2>No tracks loaded</h2>
-            <p>Your source files are read directly and are never modified.</p>
+            <h2>Треки не загружены</h2>
+            <p>Исходные файлы читаются напрямую и никогда не изменяются.</p>
           </div>
         ) : (
           <div className="workspace-grid">
             <section className="panel" aria-labelledby="files-heading">
               <div className="panel-heading">
-                <h2 id="files-heading">Selected files</h2>
-                <span>{readyFiles.length} ready · {session.files.length - readyFiles.length} failed</span>
+                <h2 id="files-heading">Выбранные файлы</h2>
+                <span>готово: {readyFiles.length} · с ошибками: {session.files.length - readyFiles.length}</span>
               </div>
               <ul className="file-list">
                 {session.files.map((file) => (
                   <li key={file.id} className={`file-row file-row--${file.status}`}>
                     <div>
                       <strong>{file.name}</strong>
-                      <span>{file.status === "ready" ? `${file.document.tracks.length} track(s)` : file.message}</span>
+                      <span>{file.status === "ready" ? `треков: ${file.document.tracks.length}` : file.message}</span>
                     </div>
-                    <button type="button" disabled={isBusy} onClick={() => dispatch({ type: "file-removed", id: file.id })} aria-label={`Remove ${file.name}`}>Remove</button>
+                    <button type="button" disabled={isBusy} onClick={() => dispatch({ type: "file-removed", id: file.id })} aria-label={`Удалить ${file.name}`}>Удалить</button>
                   </li>
                 ))}
               </ul>
             </section>
 
             <section className="panel" aria-labelledby="options-heading">
-              <div className="panel-heading"><h2 id="options-heading">Processing</h2></div>
+              <div className="panel-heading"><h2 id="options-heading">Обработка</h2></div>
               <div className="option-grid">
                 {([
-                  ["simplifyDistanceMetres", "Simplify distance"],
+                  ["simplifyDistanceMetres", "Шаг упрощения"],
                 ] as const).map(([field, label]) => {
                   const issue = session.optionIssues.find((candidate) => candidate.field === field);
                   return (
                     <label key={field}>
-                      <span>{label} <small>metres</small></span>
+                      <span>{label} <small>метры</small></span>
                       <input type="number" min="0" step="1" disabled={isBusy} value={Number.isNaN(session.options[field]) ? "" : session.options[field]} onChange={(event) => handleOptionChange(field, event.currentTarget.value)} aria-invalid={issue !== undefined} />
                       {issue === undefined ? null : <em>{issue.message}</em>}
                     </label>
@@ -164,14 +164,14 @@ export function App() {
               </div>
               <div className="processing-actions">
                 <button className="primary-button" type="button" disabled={isBusy || readyFiles.length === 0} onClick={handleAnalyze}>
-                  {session.phase === "processing" ? "Analyzing…" : "Analyze tracks"}
+                  {session.phase === "processing" ? "Анализ…" : "Анализировать треки"}
                 </button>
-                {session.phase === "processing" ? <button type="button" onClick={() => detector.cancelActive()}>Cancel</button> : null}
+                {session.phase === "processing" ? <button type="button" onClick={() => detector.cancelActive()}>Отменить</button> : null}
               </div>
               {session.progress !== null && session.phase === "processing" ? (
                 <div className="progress-status" role="status">
                   <progress max={Math.max(session.progress.total, 1)} value={session.progress.completed} />
-                  <span>{session.progress.completed} / {session.progress.total} detection steps</span>
+                  <span>{session.progress.completed} / {session.progress.total} шагов поиска</span>
                 </div>
               ) : null}
             </section>

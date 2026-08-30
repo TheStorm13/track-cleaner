@@ -99,7 +99,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         ...state,
         phase: phaseForFiles(action.files),
         files: action.files,
-        error: action.files.length === 0 ? { code: "INVALID_GPX", message: "No GPX files were selected.", technicalDetail: "Selection contained no files." } : null,
+        error: action.files.length === 0 ? { code: "INVALID_GPX", message: "GPX-файлы не выбраны.", technicalDetail: "В выбранном наборе нет файлов." } : null,
       };
     case "loading-failed":
       return { ...state, phase: phaseForFiles(state.files), error: action.error };

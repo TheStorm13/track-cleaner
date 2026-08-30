@@ -123,7 +123,7 @@ function validateKnownValues(root: OrderedXmlNode): GpxDiagnostic[] {
     diagnostics.push({
       code: "INVALID_TIMESTAMP",
       severity: "error",
-      message: "GPX metadata time must be a valid ISO 8601 timestamp.",
+      message: "Время в метаданных GPX должно соответствовать формату ISO 8601.",
     });
   }
   return diagnostics;
@@ -140,7 +140,7 @@ function isValidTimestamp(value: string): boolean {
 export function validateGpxTree(tree: readonly OrderedXmlNode[]): ValidatedRoot | GpxDiagnostic[] {
   const root = rootElement(tree);
   if (root === null) {
-    return [{ code: "INVALID_ROOT", severity: "error", message: "Expected a GPX root element." }];
+    return [{ code: "INVALID_ROOT", severity: "error", message: "Не найден корневой элемент GPX." }];
   }
 
   const attributes = xmlAttributes(root);
@@ -150,7 +150,7 @@ export function validateGpxTree(tree: readonly OrderedXmlNode[]): ValidatedRoot 
       {
         code: "UNSUPPORTED_GPX_VERSION",
         severity: "error",
-        message: `Supported GPX versions are 1.0 and 1.1; received ${rawVersion ?? "none"}.`,
+        message: `Поддерживаются версии GPX 1.0 и 1.1; получено: ${rawVersion ?? "не указано"}.`,
       },
     ];
   }
@@ -161,7 +161,7 @@ export function validateGpxTree(tree: readonly OrderedXmlNode[]): ValidatedRoot 
       {
         code: "INVALID_GPX_NAMESPACE",
         severity: "error",
-        message: `GPX ${rawVersion} must use namespace ${VERSION_NAMESPACES[rawVersion]}.`,
+        message: `GPX ${rawVersion} должен использовать пространство имён ${VERSION_NAMESPACES[rawVersion]}.`,
       },
     ];
   }
@@ -172,7 +172,7 @@ export function validateGpxTree(tree: readonly OrderedXmlNode[]): ValidatedRoot 
     diagnostics.push({
       code: "MISSING_CREATOR",
       severity: "warning",
-      message: "GPX creator is missing; a creator will be required for export.",
+      message: "В GPX не указан создатель; он потребуется при экспорте.",
     });
   }
 
