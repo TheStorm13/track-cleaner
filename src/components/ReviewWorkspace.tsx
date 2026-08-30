@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { buildMapViewModel } from "../app/mapViewModel";
 import type { ProcessingResult } from "../app/sessionReducer";
 import type { LoopId } from "../domain/model";
@@ -25,6 +25,7 @@ interface ReviewWorkspaceProps {
 }
 
 const INITIAL_VISIBILITY: MapLayerVisibility = { original: true, simplified: true, loops: true, result: false };
+const EXPORT_NOTICE_TIMEOUT_MS = 5_000;
 
 function formatDistance(metres: number): string {
   return metres >= 1000 ? `${(metres / 1000).toFixed(2)} км` : `${Math.round(metres)} м`;
@@ -33,6 +34,7 @@ function formatDistance(metres: number): string {
 export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, optionIssues, onLoopToggle, onOptionChange, onAnalyze, onCancelAnalyze, onOpenFiles, onSave, exporting, analyzing, progress, lastExport, error }: ReviewWorkspaceProps) {
   const [visibility, setVisibility] = useState(INITIAL_VISIBILITY);
   const [focusedLoop, setFocusedLoop] = useState<{ readonly loopId: LoopId; readonly request: number } | null>(null);
+  const [showExportNotice, setShowExportNotice] = useState(false);
   const loopItemsRef = useRef(new Map<LoopId, HTMLLIElement>());
   const model = useMemo(() => buildMapViewModel(result, selectedLoopIds), [result, selectedLoopIds]);
   const pointCount = result.simplifiedTrack.segments.reduce((total, segment) => total + segment.points.length, 0);
@@ -42,6 +44,16 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
     setFocusedLoop((current) => ({ loopId: id, request: (current?.request ?? 0) + 1 }));
     loopItemsRef.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
+
+  useEffect(() => {
+    if (lastExport === null) {
+      setShowExportNotice(false);
+      return;
+    }
+    setShowExportNotice(true);
+    const timeoutId = window.setTimeout(() => setShowExportNotice(false), EXPORT_NOTICE_TIMEOUT_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [lastExport]);
 
   return (
     <section className="review-workspace" aria-labelledby="review-heading">
@@ -54,9 +66,9 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
         </div>
       </header>
       {error === null ? null : <div className="review-notice review-notice--error" role="alert">{error}</div>}
-      {lastExport === null ? null : <div className="review-notice review-notice--success" role="status"><strong>Сохранено: {lastExport.name}</strong><span title={lastExport.path}>{lastExport.path}</span></div>}
+      {lastExport === null || !showExportNotice ? null : <div className="review-notice review-notice--success" role="status"><strong>Сохранено: {lastExport.name}</strong><span title={lastExport.path}>{lastExport.path}</span></div>}
       <div className="review-body">
-        <TrackMap model={model} visibility={visibility} onLoopFocus={focusLoop} focusedLoop={focusedLoop} />
+        <TrackMap model={model} visibility={visibility} onLoopToggle={onLoopToggle} focusedLoop={focusedLoop} />
         <aside className="review-sidebar">
           <section className="loop-search-settings" aria-labelledby="loop-search-heading">
             <h2 id="loop-search-heading">Поиск петель</h2>

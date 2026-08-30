@@ -90,6 +90,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 }
 .leaflet-tooltip.loop-map-label.is-selected { background: #a9362d; }
 .leaflet-tooltip.loop-map-label::before { display: none; }
+.leaflet-interactive.loop-map-path { cursor: pointer; }
 .fit-route-button { position: absolute; z-index: 500; top: 82px; left: 10px; min-height: 30px; padding: 0 9px; border: 1px solid rgb(0 0 0 / 25%); border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 18%); color: #34423d; font-size: 12px; font-weight: 650; }
 .leaflet-container { font-family: inherit; }
 .leaflet-control-attribution { font-size: 10px; }

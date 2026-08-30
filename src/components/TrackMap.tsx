@@ -14,7 +14,7 @@ export interface MapLayerVisibility {
 interface TrackMapProps {
   readonly model: MapViewModel;
   readonly visibility: MapLayerVisibility;
-  readonly onLoopFocus: (id: LoopId) => void;
+  readonly onLoopToggle: (id: LoopId) => void;
   readonly focusedLoop: { readonly loopId: LoopId; readonly request: number } | null;
 }
 
@@ -52,7 +52,7 @@ function MapController({ bounds, fitRequest, focusPositions, focusRequest }: {
   return null;
 }
 
-export function TrackMap({ model, visibility, onLoopFocus, focusedLoop }: TrackMapProps) {
+export function TrackMap({ model, visibility, onLoopToggle, focusedLoop }: TrackMapProps) {
   const [fitRequest, setFitRequest] = useState(0);
   const initialBounds: LatLngBoundsExpression | undefined = model.bounds ?? undefined;
   const focusPositions = focusedLoop === null
@@ -73,8 +73,8 @@ export function TrackMap({ model, visibility, onLoopFocus, focusedLoop }: TrackM
           <Polyline
             key={loop.loopId}
             positions={loop.positions}
-            pathOptions={{ color: loop.selected ? "#a9362d" : "#e96c3c", weight: loop.selected ? 7 : 5, opacity: 0.95 }}
-            eventHandlers={{ click: () => onLoopFocus(loop.loopId) }}
+            pathOptions={{ className: "loop-map-path", color: loop.selected ? "#a9362d" : "#e96c3c", weight: loop.selected ? 7 : 5, opacity: 0.95 }}
+            eventHandlers={{ click: () => onLoopToggle(loop.loopId) }}
           >
             <Tooltip
               permanent
