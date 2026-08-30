@@ -69,6 +69,24 @@ button:disabled { cursor: default; opacity: 0.55; }
 .review-body { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr) 340px; overflow: hidden; }
 .track-map-frame { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: #e8ece9; }
 .track-map { width: 100%; height: 100%; min-height: 0; }
+.leaflet-tooltip.loop-map-label {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e96c3c;
+  box-shadow: 0 1px 4px rgb(34 54 48 / 32%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  pointer-events: none;
+}
+.leaflet-tooltip.loop-map-label.is-selected { background: #a9362d; }
+.leaflet-tooltip.loop-map-label::before { display: none; }
 .fit-route-button { position: absolute; z-index: 500; top: 82px; left: 10px; min-height: 30px; padding: 0 9px; border: 1px solid rgb(0 0 0 / 25%); border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 18%); color: #34423d; font-size: 12px; font-weight: 650; }
 .leaflet-container { font-family: inherit; }
 .leaflet-control-attribution { font-size: 10px; }
@@ -79,16 +97,18 @@ button:disabled { cursor: default; opacity: 0.55; }
 .layer-controls label { display: grid; grid-template-columns: 17px 42px 1fr; align-items: center; gap: 10px; min-height: 31px; color: #36423e; font-size: 13px; }
 .layer-controls input, .loop-list input { width: 16px; height: 16px; margin: 0; accent-color: #267965; }
 .layer-swatch { height: 3px; border-radius: 2px; background: #267965; }
-.layer-swatch--original { background: #617b91; }
+.layer-swatch--original { height: 2px; background: repeating-linear-gradient(90deg, #617b91 0 8px, transparent 8px 14px); }
 .layer-swatch--loops { background: #e96c3c; }
-.layer-swatch--result { height: 2px; background: repeating-linear-gradient(90deg, #15937b 0 8px, transparent 8px 14px); }
+.layer-swatch--result { background: #15937b; }
 .loop-browser { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 17px 12px; }
 .loop-browser-heading { display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 10px; }
 .loop-browser-heading span { color: #7a8581; font-size: 10px; }
 .loop-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
 .loop-list li { border: 1px solid #dce3e0; border-radius: 6px; background: #fff; }
 .loop-list li.is-selected { border-color: #8fc2b6; box-shadow: inset 3px 0 #267965; background: #f1f8f6; }
-.loop-list label { display: grid; grid-template-columns: 16px 25px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 54px; padding: 7px 10px; cursor: pointer; }
+.loop-row { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: 9px; min-height: 54px; padding: 7px 10px; }
+.loop-focus-button { display: grid; min-width: 0; grid-template-columns: 25px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
+.loop-focus-button:focus-visible { border-radius: 4px; outline: 2px solid #267965; outline-offset: 3px; }
 .loop-number { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; color: #fff; background: #e96c3c; font-size: 11px; font-weight: 750; }
 .is-selected .loop-number { background: #a9362d; }
 .loop-name { font-size: 13px; font-weight: 650; }
