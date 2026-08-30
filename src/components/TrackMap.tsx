@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapContainer, Polyline, ScaleControl, TileLayer, useMap } from "react-leaflet";
 import type { LatLngBoundsExpression } from "leaflet";
 import type { LoopId } from "../domain/model";
@@ -15,6 +15,7 @@ interface TrackMapProps {
   readonly model: MapViewModel;
   readonly visibility: MapLayerVisibility;
   readonly onLoopToggle: (id: LoopId) => void;
+  readonly focusedLoop: { readonly loopId: LoopId; readonly request: number } | null;
 }
 
 const TRACK_STYLES: Record<TrackLayerVariant, { color: string; weight: number; opacity: number; dashArray?: string }> = {
@@ -23,24 +24,41 @@ const TRACK_STYLES: Record<TrackLayerVariant, { color: string; weight: number; o
   result: { color: "#15937b", weight: 4, opacity: 0.9, dashArray: "9 7" },
 };
 
-function MapController({ bounds, fitRequest }: { readonly bounds: MapViewModel["bounds"]; readonly fitRequest: number }) {
+function MapController({ bounds, fitRequest, focusPositions, focusRequest }: {
+  readonly bounds: MapViewModel["bounds"];
+  readonly fitRequest: number;
+  readonly focusPositions: MapViewModel["loops"][number]["positions"] | null;
+  readonly focusRequest: number;
+}) {
   const map = useMap();
+  const focusPositionsRef = useRef(focusPositions);
+  focusPositionsRef.current = focusPositions;
+  const boundsKey = bounds?.flat().join(":") ?? "empty";
   useEffect(() => {
     map.invalidateSize();
     if (bounds !== null) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
-  }, [bounds, fitRequest, map]);
+  }, [boundsKey, fitRequest, map]);
+  useEffect(() => {
+    const positions = focusPositionsRef.current;
+    if (positions === null || positions.length === 0) return;
+    map.fitBounds(positions, { padding: [28, 28], maxZoom: 18, animate: false });
+    map.zoomOut(1, { animate: false });
+  }, [focusRequest, map]);
   return null;
 }
 
-export function TrackMap({ model, visibility, onLoopToggle }: TrackMapProps) {
+export function TrackMap({ model, visibility, onLoopToggle, focusedLoop }: TrackMapProps) {
   const [fitRequest, setFitRequest] = useState(0);
   const initialBounds: LatLngBoundsExpression | undefined = model.bounds ?? undefined;
+  const focusPositions = focusedLoop === null
+    ? null
+    : model.loops.find((loop) => loop.loopId === focusedLoop.loopId)?.positions ?? null;
   return (
     <div className="track-map-frame">
       <MapContainer className="track-map" bounds={initialBounds} center={[0, 0]} zoom={2} zoomControl attributionControl preferCanvas>
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <ScaleControl imperial={false} />
-        <MapController bounds={model.bounds} fitRequest={fitRequest} />
+        <MapController bounds={model.bounds} fitRequest={fitRequest} focusPositions={focusPositions} focusRequest={focusedLoop?.request ?? 0} />
         {(["original", "simplified", "result"] as const).map((variant) =>
           visibility[variant] ? model.tracks[variant].map((line) => (
             <Polyline key={`${variant}:${line.segmentId}`} positions={line.positions} pathOptions={TRACK_STYLES[variant]} interactive={false} />

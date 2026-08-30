@@ -51,7 +51,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 .review-summary dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
 .review-summary > p { margin-left: auto; font-size: 12px; }
 
-.review-workspace { position: relative; display: grid; min-height: calc(100vh - 58px); grid-template-rows: 72px minmax(0, 1fr); background: #fff; }
+.review-workspace { position: relative; display: grid; height: calc(100vh - 58px); min-height: 0; grid-template-rows: 72px minmax(0, 1fr); overflow: hidden; background: #fff; }
 .review-toolbar { display: flex; align-items: center; gap: 28px; padding: 0 26px; border-bottom: 1px solid #dce3e0; }
 .review-toolbar > div:first-child { min-width: 0; }
 .review-toolbar h1 { margin: 0; font-size: 23px; letter-spacing: -0.025em; }
@@ -66,13 +66,13 @@ button:disabled { cursor: default; opacity: 0.55; }
 .review-notice span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .review-notice--error { border-color: #e3b9b4; color: #792d25; background: #fff5f3; }
 .review-notice--success { border-color: #9bc8bd; color: #225f51; background: #f1faf7; }
-.review-body { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr) 340px; }
-.track-map-frame { position: relative; min-width: 0; min-height: 460px; background: #e8ece9; }
-.track-map { width: 100%; height: 100%; min-height: 460px; }
+.review-body { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr) 340px; overflow: hidden; }
+.track-map-frame { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: #e8ece9; }
+.track-map { width: 100%; height: 100%; min-height: 0; }
 .fit-route-button { position: absolute; z-index: 500; top: 82px; left: 10px; min-height: 30px; padding: 0 9px; border: 1px solid rgb(0 0 0 / 25%); border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 18%); color: #34423d; font-size: 12px; font-weight: 650; }
 .leaflet-container { font-family: inherit; }
 .leaflet-control-attribution { font-size: 10px; }
-.review-sidebar { display: grid; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; border-left: 1px solid #dce3e0; background: #fff; }
+.review-sidebar { display: grid; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border-left: 1px solid #dce3e0; background: #fff; }
 .review-sidebar h2 { margin: 0; font-size: 14px; }
 .layer-controls { padding: 18px; border-bottom: 1px solid #e1e6e4; }
 .layer-controls h2 { margin-bottom: 13px; }
@@ -82,7 +82,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 .layer-swatch--original { background: #617b91; }
 .layer-swatch--loops { background: #e96c3c; }
 .layer-swatch--result { height: 2px; background: repeating-linear-gradient(90deg, #15937b 0 8px, transparent 8px 14px); }
-.loop-browser { min-height: 0; overflow: auto; padding: 17px 12px; }
+.loop-browser { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 17px 12px; }
 .loop-browser-heading { display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 10px; }
 .loop-browser-heading span { color: #7a8581; font-size: 10px; }
 .loop-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
@@ -104,12 +104,12 @@ button:disabled { cursor: default; opacity: 0.55; }
 @media (max-width: 520px) { .titlebar { padding: 0 18px; } .workspace-heading { align-items: flex-start; flex-direction: column; } .workspace-heading .primary-button { width: 100%; } .option-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 780px) {
-  .review-workspace { grid-template-rows: auto auto; }
+  .review-workspace { height: auto; min-height: calc(100vh - 58px); grid-template-rows: auto auto; overflow: visible; }
   .review-toolbar { flex-wrap: wrap; gap: 12px; padding: 14px 18px; }
   .review-counts { margin-left: 0; }
   .review-toolbar button { margin-left: auto; }
-  .review-body { grid-template-columns: 1fr; }
+  .review-body { grid-template-columns: 1fr; overflow: visible; }
   .track-map-frame, .track-map { height: 52vh; min-height: 360px; }
-  .review-sidebar { border-top: 1px solid #dce3e0; border-left: 0; }
+  .review-sidebar { overflow: visible; border-top: 1px solid #dce3e0; border-left: 0; }
   .loop-browser { max-height: 340px; }
 }

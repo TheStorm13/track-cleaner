@@ -24,10 +24,17 @@ function formatDistance(metres: number): string {
 
 export function ReviewWorkspace({ result, selectedLoopIds, fileCount, onLoopToggle, onOpenFiles, onSave, exporting, lastExport, error }: ReviewWorkspaceProps) {
   const [visibility, setVisibility] = useState(INITIAL_VISIBILITY);
+  const [focusedLoop, setFocusedLoop] = useState<{ readonly loopId: LoopId; readonly request: number } | null>(null);
   const model = useMemo(() => buildMapViewModel(result, selectedLoopIds), [result, selectedLoopIds]);
   const pointCount = result.simplifiedTrack.segments.reduce((total, segment) => total + segment.points.length, 0);
   const selectedLength = model.loops.filter((loop) => loop.selected).reduce((total, loop) => total + loop.pathLengthMetres, 0);
   const toggleLayer = (layer: keyof MapLayerVisibility) => setVisibility((current) => ({ ...current, [layer]: !current[layer] }));
+  const toggleLoop = (id: LoopId) => {
+    if (!selectedLoopIds.has(id)) {
+      setFocusedLoop((current) => ({ loopId: id, request: (current?.request ?? 0) + 1 }));
+    }
+    onLoopToggle(id);
+  };
 
   return (
     <section className="review-workspace" aria-labelledby="review-heading">
@@ -42,7 +49,7 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, onLoopTogg
       {error === null ? null : <div className="review-notice review-notice--error" role="alert">{error}</div>}
       {lastExport === null ? null : <div className="review-notice review-notice--success" role="status"><strong>Saved {lastExport.name}</strong><span title={lastExport.path}>{lastExport.path}</span></div>}
       <div className="review-body">
-        <TrackMap model={model} visibility={visibility} onLoopToggle={onLoopToggle} />
+        <TrackMap model={model} visibility={visibility} onLoopToggle={toggleLoop} focusedLoop={focusedLoop} />
         <aside className="review-sidebar">
           <section className="layer-controls" aria-labelledby="layers-heading">
             <h2 id="layers-heading">Layers</h2>
@@ -59,7 +66,7 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, onLoopTogg
                 {model.loops.map((loop) => (
                   <li key={loop.loopId} className={loop.selected ? "is-selected" : undefined}>
                     <label>
-                      <input type="checkbox" checked={loop.selected} onChange={() => onLoopToggle(loop.loopId)} />
+                      <input type="checkbox" checked={loop.selected} onChange={() => toggleLoop(loop.loopId)} />
                       <span className="loop-number">{loop.label.replace("Loop ", "")}</span>
                       <span className="loop-name">{loop.label}</span>
                       <span className="loop-metric">{formatDistance(loop.pathLengthMetres)}<small>{formatDistance(loop.closureDistanceMetres)}</small></span>

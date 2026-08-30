@@ -4,3 +4,7 @@ data_test
 gpx_files
 maps
 TODO.md
+node_modules/
+dist/
+src-tauri/target/
+*.tsbuildinfo
