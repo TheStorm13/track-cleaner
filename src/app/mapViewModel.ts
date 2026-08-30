@@ -26,6 +26,13 @@ export interface MapViewModel {
   readonly bounds: [MapPosition, MapPosition] | null;
 }
 
+export interface MapGeometry {
+  readonly original: readonly MapTrackLine[];
+  readonly simplified: readonly MapTrackLine[];
+  readonly loops: readonly Omit<MapLoopOverlay, "selected">[];
+  readonly bounds: [MapPosition, MapPosition] | null;
+}
+
 function trackLines(track: MergedTrack, variant: TrackLayerVariant): MapTrackLine[] {
   return track.segments
     .filter((segment) => segment.points.length >= 2)
@@ -52,18 +59,11 @@ function trackBounds(track: MergedTrack): [MapPosition, MapPosition] | null {
   return [[south, west], [north, east]];
 }
 
-export function buildMapViewModel(
-  result: ProcessingResult,
-  selectedLoopIds: ReadonlySet<LoopId>,
-): MapViewModel {
-  const resultTrack = cutSelectedLoops(result.simplifiedTrack, result.loops, selectedLoopIds).track;
+export function buildMapGeometry(result: ProcessingResult): MapGeometry {
   const segmentsById = new Map(result.simplifiedTrack.segments.map((segment) => [segment.id, segment]));
   return {
-    tracks: {
-      original: trackLines(result.mergedTrack, "original"),
-      simplified: trackLines(result.simplifiedTrack, "simplified"),
-      result: trackLines(resultTrack, "result"),
-    },
+    original: trackLines(result.mergedTrack, "original"),
+    simplified: trackLines(result.simplifiedTrack, "simplified"),
     loops: result.loops.map((loop, index) => {
       const segment = segmentsById.get(loop.segmentId);
       return {
@@ -72,11 +72,31 @@ export function buildMapViewModel(
         positions: (segment?.points.slice(loop.startIndex, loop.endIndex + 1) ?? []).map(
           (point) => [point.latitude, point.longitude],
         ),
-        selected: selectedLoopIds.has(loop.id),
         pathLengthMetres: loop.pathLengthMetres,
         closureDistanceMetres: loop.closureDistanceMetres,
       };
     }),
     bounds: trackBounds(result.mergedTrack),
+  };
+}
+
+export function buildMapViewModel(
+  result: ProcessingResult,
+  selectedLoopIds: ReadonlySet<LoopId>,
+  options: { readonly geometry?: MapGeometry; readonly includeResult?: boolean } = {},
+): MapViewModel {
+  const geometry = options.geometry ?? buildMapGeometry(result);
+  const includeResult = options.includeResult ?? true;
+  const resultTrack = includeResult
+    ? cutSelectedLoops(result.simplifiedTrack, result.loops, selectedLoopIds).track
+    : null;
+  return {
+    tracks: {
+      original: geometry.original,
+      simplified: geometry.simplified,
+      result: resultTrack === null ? [] : trackLines(resultTrack, "result"),
+    },
+    loops: geometry.loops.map((loop) => ({ ...loop, selected: selectedLoopIds.has(loop.loopId) })),
+    bounds: geometry.bounds,
   };
 }

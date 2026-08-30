@@ -60,7 +60,7 @@ export function TrackMap({ model, visibility, onLoopToggle, focusedLoop }: Track
     : model.loops.find((loop) => loop.loopId === focusedLoop.loopId)?.positions ?? null;
   return (
     <div className="track-map-frame">
-      <MapContainer className="track-map" bounds={initialBounds} center={[0, 0]} zoom={2} maxZoom={19} zoomControl attributionControl zoomAnimation={false} fadeAnimation={false}>
+      <MapContainer className="track-map" bounds={initialBounds} center={[0, 0]} zoom={2} maxZoom={19} zoomControl attributionControl zoomAnimation={false} fadeAnimation={false} preferCanvas>
         <TileLayer attribution='&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} maxNativeZoom={19} updateWhenZooming keepBuffer={4} />
         <ScaleControl imperial={false} />
         <MapController bounds={model.bounds} fitRequest={fitRequest} focusPositions={focusPositions} focusRequest={focusedLoop?.request ?? 0} />

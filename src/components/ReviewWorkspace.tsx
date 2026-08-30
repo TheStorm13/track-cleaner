@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buildMapViewModel } from "../app/mapViewModel";
+import { buildMapGeometry, buildMapViewModel } from "../app/mapViewModel";
 import type { ProcessingResult } from "../app/sessionReducer";
 import type { LoopId } from "../domain/model";
 import type { ProcessingOptionIssue, ProcessingOptions } from "../domain/processingOptions";
@@ -36,7 +36,11 @@ export function ReviewWorkspace({ result, selectedLoopIds, fileCount, options, o
   const [focusedLoop, setFocusedLoop] = useState<{ readonly loopId: LoopId; readonly request: number } | null>(null);
   const [showExportNotice, setShowExportNotice] = useState(false);
   const loopItemsRef = useRef(new Map<LoopId, HTMLLIElement>());
-  const model = useMemo(() => buildMapViewModel(result, selectedLoopIds), [result, selectedLoopIds]);
+  const mapGeometry = useMemo(() => buildMapGeometry(result), [result]);
+  const model = useMemo(
+    () => buildMapViewModel(result, selectedLoopIds, { geometry: mapGeometry, includeResult: visibility.result }),
+    [mapGeometry, result, selectedLoopIds, visibility.result],
+  );
   const pointCount = result.simplifiedTrack.segments.reduce((total, segment) => total + segment.points.length, 0);
   const selectedLength = model.loops.filter((loop) => loop.selected).reduce((total, loop) => total + loop.pathLengthMetres, 0);
   const toggleLayer = (layer: keyof MapLayerVisibility) => setVisibility((current) => ({ ...current, [layer]: !current[layer] }));

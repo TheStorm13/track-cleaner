@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { initialSessionState, sessionReducer } from "./app/sessionReducer";
 import { openAndReadGpxFiles, processLoadedFiles, saveProcessingResult } from "./app/workflow";
@@ -42,13 +42,19 @@ const HELP_CONTENT: Record<HelpPage, { readonly title: string; readonly sections
 
 function HelpDialog({ page, onClose }: { readonly page: HelpPage; readonly onClose: () => void }) {
   const content = HELP_CONTENT[page];
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [onClose]);
 
   return (
@@ -61,7 +67,7 @@ function HelpDialog({ page, onClose }: { readonly page: HelpPage; readonly onClo
             <p className="eyebrow">Подробная справка</p>
             <h2 id="help-title">{content.title}</h2>
           </div>
-          <button className="help-close-button" type="button" onClick={onClose} aria-label="Закрыть справку">×</button>
+          <button ref={closeButtonRef} className="help-close-button" type="button" onClick={onClose} aria-label="Закрыть справку">×</button>
         </header>
         <div className="help-sections">
           {content.sections.map((section) => (

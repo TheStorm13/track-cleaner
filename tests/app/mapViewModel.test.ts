@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMapViewModel } from "../../src/app/mapViewModel";
+import { buildMapGeometry, buildMapViewModel } from "../../src/app/mapViewModel";
 import type { ProcessingResult } from "../../src/app/sessionReducer";
 import type { MergedTrack, TrackPoint } from "../../src/domain/model";
 
@@ -34,5 +34,14 @@ describe("map view model", () => {
     const model = buildMapViewModel(result, new Set(["loop:segment:1-2"]));
     expect(model.loops[0]?.selected).toBe(true);
     expect(model.tracks.result[0]?.positions).toEqual([[10, 20], [13, 23]]);
+  });
+
+  it("reuses static coordinate geometry and skips result projection while its layer is hidden", () => {
+    const geometry = buildMapGeometry(result);
+    const model = buildMapViewModel(result, new Set(["loop:segment:1-2"]), { geometry, includeResult: false });
+    expect(model.tracks.original).toBe(geometry.original);
+    expect(model.tracks.simplified).toBe(geometry.simplified);
+    expect(model.tracks.result).toEqual([]);
+    expect(model.loops[0]?.selected).toBe(true);
   });
 });
