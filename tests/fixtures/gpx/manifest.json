@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Stage 1 semantic acceptance corpus; values describe source XML, not legacy-lossy export.",
+  "fixtures": {
+    "gpx-1.0-metadata-routes.gpx": {
+      "validXml": true,
+      "gpxVersion": "1.0",
+      "rootNamespace": "http://www.topografix.com/GPX/1/0",
+      "counts": { "waypoints": 1, "routes": 1, "routePoints": 2, "tracks": 2, "segments": 3, "trackPoints": 4 },
+      "requiredValues": ["GPX 1.0 corpus", "Reference route", "Compatibility Team"],
+      "coverage": ["metadata", "bounds", "route", "waypoint", "multiple-tracks", "multiple-segments", "missing-elevation"]
+    },
+    "gpx-1.1-extensions.gpx": {
+      "validXml": true,
+      "gpxVersion": "1.1",
+      "rootNamespace": "http://www.topografix.com/GPX/1/1",
+      "counts": { "waypoints": 1, "routes": 1, "routePoints": 1, "tracks": 1, "segments": 1, "trackPoints": 2 },
+      "requiredNamespaceUris": ["http://www.garmin.com/xmlschemas/GpxExtensions/v3", "http://www.garmin.com/xmlschemas/TrackPointExtension/v1", "https://example.invalid/vendor/v1"],
+      "requiredValues": ["142", "81", "measured", "-2.75", "53.200000001", "50.100000009"],
+      "coverage": ["garmin-extensions", "unknown-extensions", "root-metadata-track-point-extensions", "coordinate-precision", "zero-and-negative-elevation", "timezone-offset"]
+    },
+    "edge-values.gpx": {
+      "validXml": true,
+      "gpxVersion": "1.1",
+      "rootNamespace": "http://www.topografix.com/GPX/1/1",
+      "counts": { "waypoints": 0, "routes": 0, "routePoints": 0, "tracks": 2, "segments": 3, "trackPoints": 5 },
+      "requiredValues": ["Крайние значения", "2026-08-30T10:00:00Z", "2026-08-30T14:00:00+04:00", "2026-08-30T10:01:00", "-15.5"],
+      "coverage": ["duplicate-coordinates-and-elevation", "missing-elevation", "missing-time", "negative-elevation", "zero-elevation", "timezone-equivalent-instants", "timezone-less-time", "empty-segment", "negative-coordinates"]
+    },
+    "loop-semantics.gpx": {
+      "validXml": true,
+      "gpxVersion": "1.1",
+      "rootNamespace": "http://www.topografix.com/GPX/1/1",
+      "counts": { "waypoints": 0, "routes": 0, "routePoints": 0, "tracks": 1, "segments": 2, "trackPoints": 10 },
+      "algorithmCases": {
+        "optionsMetres": { "minimumLoopLength": 40, "maximumLoopLength": 50, "closureThreshold": 1 },
+        "expectedInclusiveRangesBySegment": [[0, 4], [0, 4]],
+        "mustNotDetectAcrossSegmentBoundary": true,
+        "earthRadiusMetres": 6371000,
+        "strictness": { "minimum": ">", "maximum": "<=", "closure": "<" }
+      },
+      "coverage": ["closed-loops", "segment-boundary", "inclusive-ranges", "strict-threshold-contract"]
+    },
+    "encoding-iso-8859-1.gpx": {
+      "validXml": true,
+      "gpxVersion": "1.1",
+      "rootNamespace": "http://www.topografix.com/GPX/1/1",
+      "counts": { "waypoints": 0, "routes": 0, "routePoints": 0, "tracks": 1, "segments": 1, "trackPoints": 1 },
+      "requiredValues": ["café encoding fixture"],
+      "coverage": ["non-utf8-declaration", "numeric-character-reference"]
+    },
+    "empty.gpx": {
+      "validXml": true,
+      "gpxVersion": "1.1",
+      "rootNamespace": "http://www.topografix.com/GPX/1/1",
+      "counts": { "waypoints": 0, "routes": 0, "routePoints": 0, "tracks": 0, "segments": 0, "trackPoints": 0 },
+      "coverage": ["empty-document"]
+    },
+    "malformed.gpx": {
+      "validXml": false,
+      "expectedDiagnostic": "mismatched trkpt/trkseg tags",
+      "coverage": ["malformed-xml"]
+    }
+  },
+  "crossFixtureExpectations": {
+    "documentSort": "descending by earliest track-point instant; stable for equal comparable keys",
+    "preserveSourceOrder": ["tracks", "segments", "points", "routes", "waypoints", "unknown XML children"],
+    "preservePointValues": ["latitude", "longitude", "elevation presence and value", "timestamp lexical text", "extensions"],
+    "confirmedDefectsNotAccepted": ["point-per-process loop dispatch", "mode-2 zero-based indexing", "global duplicate-coordinate deletion", "false save success"]
+  }
+}

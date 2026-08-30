@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Track Cleaner compatibility corpus"
+     xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3"
+     xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"
+     xmlns:vendor="https://example.invalid/vendor/v1"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Extension preservation</name>
+    <desc>Garmin and unknown extensions at several levels</desc>
+    <author><name>Fixture Author</name><email id="fixture" domain="example.invalid"/></author>
+    <link href="https://example.invalid/fixture"><text>Fixture source</text><type>text/html</type></link>
+    <time>2026-08-30T12:00:00+04:00</time>
+    <extensions><vendor:document flag="keep"><vendor:item order="1">alpha</vendor:item></vendor:document></extensions>
+  </metadata>
+  <wpt lat="53.195000000" lon="50.095000000"><name>Waypoint</name><extensions><vendor:wpt>keep</vendor:wpt></extensions></wpt>
+  <rte><name>Route</name><extensions><gpxx:RouteExtension><gpxx:DisplayColor>Blue</gpxx:DisplayColor></gpxx:RouteExtension></extensions><rtept lat="53.196" lon="50.096"/></rte>
+  <trk>
+    <name>Extended track</name><type>running</type>
+    <extensions><gpxx:TrackExtension><gpxx:DisplayColor>Red</gpxx:DisplayColor></gpxx:TrackExtension></extensions>
+    <trkseg>
+      <trkpt lat="53.200000001" lon="50.100000009">
+        <ele>0</ele><time>2026-08-30T08:00:00Z</time>
+        <extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>142</gpxtpx:hr><gpxtpx:cad>81</gpxtpx:cad></gpxtpx:TrackPointExtension><vendor:quality code="A">measured</vendor:quality></extensions>
+      </trkpt>
+      <trkpt lat="53.200100001" lon="50.100100009"><ele>-2.75</ele><time>2026-08-30T12:01:00+04:00</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

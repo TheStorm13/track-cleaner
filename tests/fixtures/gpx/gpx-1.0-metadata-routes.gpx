@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.0" creator="Track Cleaner compatibility corpus"
+     xmlns="http://www.topografix.com/GPX/1/0"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:schemaLocation="http://www.topografix.com/GPX/1/0 http://www.topografix.com/GPX/1/0/gpx.xsd">
+  <name>GPX 1.0 corpus</name>
+  <desc>Metadata, waypoint, route, tracks and segments</desc>
+  <author>Compatibility Team</author>
+  <email>fixtures@example.invalid</email>
+  <url>https://example.invalid/source</url>
+  <urlname>Source</urlname>
+  <time>2026-08-29T10:15:30Z</time>
+  <keywords>fixture, gpx10</keywords>
+  <bounds minlat="53.1900000" minlon="50.0900000" maxlat="53.2300000" maxlon="50.1300000"/>
+  <wpt lat="53.2000000" lon="50.1000000">
+    <ele>12.5</ele>
+    <time>2026-08-29T10:15:30Z</time>
+    <name>Start</name>
+  </wpt>
+  <rte>
+    <name>Reference route</name>
+    <rtept lat="53.2010000" lon="50.1010000"><name>R1</name></rtept>
+    <rtept lat="53.2020000" lon="50.1020000"><name>R2</name></rtept>
+  </rte>
+  <trk>
+    <name>Older track</name>
+    <trkseg>
+      <trkpt lat="53.2100000" lon="50.1100000"><ele>5</ele><time>2026-08-28T08:00:00Z</time></trkpt>
+      <trkpt lat="53.2110000" lon="50.1110000"><ele>6</ele><time>2026-08-28T08:01:00Z</time></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="53.2200000" lon="50.1200000"><ele>7</ele><time>2026-08-28T08:02:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Second track</name>
+    <trkseg>
+      <trkpt lat="53.2300000" lon="50.1300000"><time>2026-08-28T09:00:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

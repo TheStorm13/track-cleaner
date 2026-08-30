@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Track Cleaner compatibility corpus" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Крайние значения</name><time>2026-08-30T10:00:00Z</time></metadata>
+  <trk><name>Missing and negative values</name><trkseg>
+    <trkpt lat="53.0000000" lon="50.0000000"><ele>-15.5</ele><time>2026-08-30T10:00:00Z</time></trkpt>
+    <trkpt lat="53.0000000" lon="50.0000000"><ele>-15.5</ele><time>2026-08-30T14:00:00+04:00</time></trkpt>
+    <trkpt lat="53.0001000" lon="50.0001000"><time>2026-08-30T10:01:00</time></trkpt>
+    <trkpt lat="53.0002000" lon="50.0002000"><ele>0</ele></trkpt>
+  </trkseg></trk>
+  <trk><name>Empty segment follows</name><trkseg><trkpt lat="-12.3456789" lon="-45.6789123"/></trkseg><trkseg/></trk>
+</gpx>

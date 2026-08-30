@@ -1,0 +1,20 @@
+{
+  "name": "codex-marketplace-track-cleaner-f2e0f6fa",
+  "interface": {
+    "displayName": "Codex Plugins (track-cleaner)"
+  },
+  "plugins": [
+    {
+      "name": "build-web-apps",
+      "source": {
+        "source": "local",
+        "path": "./plugins/build-web-apps"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}
