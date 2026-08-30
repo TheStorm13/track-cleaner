@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 
 import { initialSessionState, sessionReducer } from "./app/sessionReducer";
 import { openAndReadGpxFiles, processLoadedFiles, saveProcessingResult } from "./app/workflow";
@@ -17,14 +17,78 @@ function RouteMark() {
   );
 }
 
+type HelpPage = "preparation" | "review";
+
+const HELP_CONTENT: Record<HelpPage, { readonly title: string; readonly sections: readonly { readonly heading: string; readonly text: string }[] }> = {
+  preparation: {
+    title: "Как подготовить GPX-треки",
+    sections: [
+      { heading: "Что здесь происходит", text: "Приложение читает выбранные GPX-файлы, проверяет их и готовит единый трек к поиску повторных петель. Исходные файлы остаются без изменений." },
+      { heading: "Как пользоваться", text: "Откройте один или несколько файлов, убедитесь, что они отмечены как готовые, задайте шаг упрощения и запустите анализ. Файл с ошибкой можно удалить из списка или заменить." },
+      { heading: "Что можно настроить", text: "Шаг упрощения уменьшает количество точек перед анализом. Чем он больше, тем быстрее обработка, но тем меньше мелких деталей маршрута сохранится." },
+      { heading: "Как получить лучший результат", text: "Загружайте треки одной поездки вместе и начинайте с небольшого шага упрощения. Если анализ идёт слишком долго, увеличивайте значение постепенно." },
+    ],
+  },
+  review: {
+    title: "Как проверить найденные петли",
+    sections: [
+      { heading: "Что здесь происходит", text: "На карте показаны исходный, упрощённый и итоговый треки, а справа — найденные повторные петли. Отмеченные петли будут удалены при сохранении." },
+      { heading: "Как пользоваться", text: "Нажмите на петлю в списке или на её номер на карте, чтобы приблизить участок. Отметьте только те петли, которые действительно нужно удалить, затем сохраните результат в новый GPX-файл." },
+      { heading: "Что можно настроить", text: "Параметры длины и замыкания меняют поиск петель, а переключатели слоёв помогают сравнить исходный и итоговый маршрут. После изменения параметров нажмите «Найти заново»." },
+      { heading: "Как получить лучший результат", text: "Проверяйте сомнительные участки при включённых слоях исходного и итогового трека. Сначала выбирайте очевидные повторы и не перезаписывайте исходные файлы." },
+    ],
+  },
+};
+
+function HelpDialog({ page, onClose }: { readonly page: HelpPage; readonly onClose: () => void }) {
+  const content = HELP_CONTENT[page];
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  return (
+    <div className="help-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <header className="help-dialog-heading">
+          <div>
+            <p className="eyebrow">Подробная справка</p>
+            <h2 id="help-title">{content.title}</h2>
+          </div>
+          <button className="help-close-button" type="button" onClick={onClose} aria-label="Закрыть справку">×</button>
+        </header>
+        <div className="help-sections">
+          {content.sections.map((section) => (
+            <section key={section.heading}>
+              <h3>{section.heading}</h3>
+              <p>{section.text}</p>
+            </section>
+          ))}
+        </div>
+        <footer className="help-dialog-footer">
+          <button className="primary-button" type="button" onClick={onClose}>Понятно</button>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
 export function App() {
   const [session, dispatch] = useReducer(sessionReducer, initialSessionState);
+  const [helpOpen, setHelpOpen] = useState(false);
   const detector = useMemo(() => new LoopDetectorClient(), []);
 
   useEffect(() => () => detector.dispose(), [detector]);
 
   const readyFiles = session.files.filter((file) => file.status === "ready");
   const isBusy = session.phase === "loading" || session.phase === "processing" || session.phase === "exporting";
+  const reviewPage = (["processing", "review", "exporting", "completed"] as const).includes(session.phase as "processing" | "review" | "exporting" | "completed") && session.result !== null;
 
   async function handleOpen(): Promise<void> {
     dispatch({ type: "loading-started" });
@@ -85,9 +149,13 @@ export function App() {
       <header className="titlebar">
         <RouteMark />
         <span className="product-name">Очистка GPX</span>
+        <button className="help-button" type="button" onClick={() => setHelpOpen(true)} aria-haspopup="dialog">
+          <span aria-hidden="true">?</span>
+          Как пользоваться
+        </button>
       </header>
 
-      {(["processing", "review", "exporting", "completed"] as const).includes(session.phase as "processing" | "review" | "exporting" | "completed") && session.result !== null ? (
+      {reviewPage ? (
         <ReviewWorkspace
           result={session.result}
           selectedLoopIds={session.selectedLoopIds}
@@ -179,6 +247,7 @@ export function App() {
         )}
 
       </section>}
+      {helpOpen ? <HelpDialog page={reviewPage ? "review" : "preparation"} onClose={() => setHelpOpen(false)} /> : null}
     </main>
   );
 }

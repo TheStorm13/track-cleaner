@@ -11,6 +11,8 @@ describe("App", () => {
     expect(markup).toContain("Подготовка GPX-треков");
     expect(markup).toContain("Открыть GPX-файлы");
     expect(markup).toContain("Треки не загружены");
+    expect(markup).toContain("Как пользоваться");
+    expect(markup).toContain('aria-haspopup="dialog"');
     expect(markup).not.toContain("Сохранить результат");
   });
 });
