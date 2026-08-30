@@ -87,15 +87,22 @@ export function App() {
         <span className="product-name">GPX Cleaner</span>
       </header>
 
-      {(["review", "exporting", "completed"] as const).includes(session.phase as "review" | "exporting" | "completed") && session.result !== null ? (
+      {(["processing", "review", "exporting", "completed"] as const).includes(session.phase as "processing" | "review" | "exporting" | "completed") && session.result !== null ? (
         <ReviewWorkspace
           result={session.result}
           selectedLoopIds={session.selectedLoopIds}
           fileCount={readyFiles.length}
+          options={session.options}
+          optionIssues={session.optionIssues}
           onLoopToggle={(id) => dispatch({ type: "loop-toggled", id })}
+          onOptionChange={handleOptionChange}
+          onAnalyze={handleAnalyze}
+          onCancelAnalyze={() => detector.cancelActive()}
           onOpenFiles={handleOpen}
           onSave={handleSave}
           exporting={session.phase === "exporting"}
+          analyzing={session.phase === "processing"}
+          progress={session.progress}
           lastExport={session.lastExport}
           error={session.error?.message ?? null}
         />
@@ -144,9 +151,6 @@ export function App() {
               <div className="option-grid">
                 {([
                   ["simplifyDistanceMetres", "Simplify distance"],
-                  ["minimumLoopLengthMetres", "Minimum loop length"],
-                  ["maximumLoopLengthMetres", "Maximum loop length"],
-                  ["loopClosureThresholdMetres", "Closure threshold"],
                 ] as const).map(([field, label]) => {
                   const issue = session.optionIssues.find((candidate) => candidate.field === field);
                   return (

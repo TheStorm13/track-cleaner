@@ -118,7 +118,6 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         options: action.options,
         optionIssues: [],
         progress: { completed: 0, total: 0 },
-        result: null,
         selectedLoopIds: new Set(),
         error: null,
         lastExport: null,
@@ -128,9 +127,9 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case "processing-finished":
       return { ...state, phase: "review", progress: null, result: action.result, selectedLoopIds: new Set() };
     case "processing-cancelled":
-      return { ...state, phase: phaseForFiles(state.files), progress: null, error: null };
+      return { ...state, phase: state.result === null ? phaseForFiles(state.files) : "review", progress: null, error: null };
     case "processing-failed":
-      return { ...state, phase: phaseForFiles(state.files), progress: null, error: action.error };
+      return { ...state, phase: state.result === null ? phaseForFiles(state.files) : "review", progress: null, error: action.error };
     case "loop-toggled": {
       const selectedLoopIds = new Set(state.selectedLoopIds);
       if (selectedLoopIds.has(action.id)) selectedLoopIds.delete(action.id);

@@ -22,6 +22,15 @@ describe("session reducer", () => {
     expect(cleared.selectedLoopIds.has("loop-7")).toBe(false);
   });
 
+  it("keeps the current result visible while loops are searched again", () => {
+    const result = { mergedTrack: { id: "merged", name: "Merged Track" as const, description: "", sourceDocumentIds: [], segments: [] }, simplifiedTrack: { id: "simplified", name: "Merged Track" as const, description: "", sourceDocumentIds: [], segments: [] }, loops: [] };
+    const review = { ...initialSessionState, phase: "review" as const, result };
+    const processing = sessionReducer(review, { type: "processing-started", options: initialSessionState.options });
+    expect(processing.phase).toBe("processing");
+    expect(processing.result).toBe(result);
+    expect(sessionReducer(processing, { type: "processing-cancelled" }).phase).toBe("review");
+  });
+
   it("returns to review after export cancellation and completes only after success", () => {
     const review = { ...initialSessionState, phase: "review" as const };
     const exporting = sessionReducer(review, { type: "export-started" });
