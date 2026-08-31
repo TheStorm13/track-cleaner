@@ -24,6 +24,8 @@ const TRACK_STYLES: Record<TrackLayerVariant, { color: string; weight: number; o
   result: { color: "#15937b", weight: 4, opacity: 0.9 },
 };
 
+const MAX_MAP_ZOOM = 22;
+
 function MapController({ bounds, fitRequest, focusPositions, focusRequest }: {
   readonly bounds: MapViewModel["bounds"];
   readonly fitRequest: number;
@@ -46,7 +48,7 @@ function MapController({ bounds, fitRequest, focusPositions, focusRequest }: {
   useEffect(() => {
     const positions = focusPositionsRef.current;
     if (positions === null || positions.length === 0) return;
-    map.fitBounds(positions, { padding: [28, 28], maxZoom: 17, animate: false });
+    map.fitBounds(positions, { padding: [28, 28], maxZoom: 20, animate: false });
     map.zoomOut(1, { animate: false });
   }, [focusRequest, map]);
   return null;
@@ -60,8 +62,8 @@ export function TrackMap({ model, visibility, onLoopToggle, focusedLoop }: Track
     : model.loops.find((loop) => loop.loopId === focusedLoop.loopId)?.positions ?? null;
   return (
     <div className="track-map-frame">
-      <MapContainer className="track-map" bounds={initialBounds} center={[0, 0]} zoom={2} maxZoom={19} zoomControl attributionControl zoomAnimation={false} fadeAnimation={false} preferCanvas>
-        <TileLayer attribution='&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} maxNativeZoom={19} updateWhenZooming keepBuffer={4} />
+      <MapContainer className="track-map" bounds={initialBounds} center={[0, 0]} zoom={2} maxZoom={MAX_MAP_ZOOM} zoomControl attributionControl zoomAnimation={false} fadeAnimation={false} preferCanvas>
+        <TileLayer attribution='&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={MAX_MAP_ZOOM} maxNativeZoom={19} updateWhenZooming keepBuffer={4} />
         <ScaleControl imperial={false} />
         <MapController bounds={model.bounds} fitRequest={fitRequest} focusPositions={focusPositions} focusRequest={focusedLoop?.request ?? 0} />
         {(["original", "simplified", "result"] as const).map((variant) =>
