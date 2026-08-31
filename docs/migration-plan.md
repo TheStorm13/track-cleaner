@@ -30,7 +30,7 @@
 
 **Отклонения и ограничения:** пользовательские и release-generated GPX отсутствуют, поэтому corpus создан вручную. Реальная Latin-1 payload пока представлена ASCII-safe numeric character reference с ISO-8859-1 declaration. Независимый GUI viewer и Python `gpxpy` parity не запускались в этой среде; это не меняет Stage 3 round-trip и Stage 4 parity gates.
 
-**Проверка:** `python tests/fixtures/verify_corpus.py`; `xmllint --noout` для всех valid fixtures и подтверждение ошибки для `malformed.gpx`; JSON manifest parse. Broken detector явно отмечен как неэталонное поведение.
+**Проверка:** `npm run verify:corpus`; `xmllint --noout` для всех valid fixtures и подтверждение ошибки для `malformed.gpx`; JSON manifest parse. Broken detector явно отмечен как неэталонное поведение.
 
 ## Стадия 2. Создать минимальный Tauri/React/TypeScript shell и build checks
 

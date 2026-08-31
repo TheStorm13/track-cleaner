@@ -7,7 +7,7 @@ This curated corpus is the acceptance basis created in migration Stage 1. It is 
 Run the Stage 1 verification with:
 
 ```sh
-python tests/fixtures/verify_corpus.py
+npm run verify:corpus
 ```
 
-The verifier uses only the Python standard library. It checks the manifest against the XML and confirms that the malformed fixture is rejected. It does not replace the golden round-trip tests planned for Stage 3 or domain parity tests planned for Stage 4.
+The verifier uses the project's pinned XML parser. It checks the manifest against the XML and confirms that the malformed fixture is rejected. It does not replace the golden round-trip and domain parity tests.

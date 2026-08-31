@@ -1,8 +1,4 @@
 .idea
-.venv
-data_test
-gpx_files
-maps
 TODO.md
 node_modules/
 dist/
