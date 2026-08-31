@@ -157,7 +157,11 @@ export function serializeMergedResult(
   };
   for (const segment of resultTrack.segments) {
     if (segment.source === null) {
+      const pointIdsByDocument = new Map<string, Set<string>>();
       const pointNodes = segment.points.map((point) => {
+        const pointIds = pointIdsByDocument.get(point.source.documentId) ?? new Set<string>();
+        pointIds.add(point.source.nodeId);
+        pointIdsByDocument.set(point.source.documentId, pointIds);
         const context = contextsByDocumentId.get(point.source.documentId);
         const pointNode = context?.file.source.sourceNodes.get(point.source.nodeId as `xml-${number}`);
         if (context === undefined || pointNode === undefined) throw new Error(`Missing source point ${point.source.nodeId}.`);
@@ -167,9 +171,13 @@ export function serializeMergedResult(
       });
       const segmentExtensionContent: OrderedXmlNode[] = [];
       for (const context of contexts) {
+        const pointIds = pointIdsByDocument.get(context.file.id);
+        if (pointIds === undefined) continue;
         for (const track of context.file.source.projection.tracks) {
-          addSourceTrack(context, track.sourceNodeId);
+          let trackContributes = false;
           for (const sourceSegment of track.segments) {
+            if (!sourceSegment.points.some((point) => pointIds.has(point.sourceNodeId))) continue;
+            trackContributes = true;
             const segmentNode = context.file.source.sourceNodes.get(sourceSegment.sourceNodeId);
             if (segmentNode !== undefined) {
               segmentExtensionContent.push(...extensionChildren(segmentNode)
@@ -177,6 +185,7 @@ export function serializeMergedResult(
                 .filter((item): item is OrderedXmlNode => item !== null));
             }
           }
+          if (trackContributes) addSourceTrack(context, track.sourceNodeId);
         }
       }
       if (segmentExtensionContent.length > 0) pointNodes.push({ extensions: segmentExtensionContent });

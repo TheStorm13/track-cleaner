@@ -12,7 +12,7 @@ This intentionally improves on the Python implementation, which loses container 
 
 ## PD-002: Detect and cut by source segment ranges
 
-Loop detection operates independently inside each processing segment. By default, source segments are flattened into one processing segment, so former boundaries can participate in simplification and loop detection. When “Сохранить сегментную структуру” is enabled, every source segment remains independent and loops never cross its boundary. A detected loop has a stable processing-segment identity and inclusive point range. Cutting removes only selected ranges from the transformed track; it must not remove unrelated points merely because latitude, longitude, and elevation are equal.
+Loop detection operates independently inside each processing segment. By default, timestamped source segments are ordered chronologically and adjacent segments are joined only when the end-to-start distance is at most 1 km and the non-negative time gap is at most 24 hours. Undated segments and boundaries outside either threshold remain independent. When “Сохранить сегментную структуру” is enabled, every source segment remains independent and loops never cross its boundary. A detected loop has a stable processing-segment identity and inclusive point range. Cutting removes only selected ranges from the transformed track; it must not remove unrelated points merely because latitude, longitude, and elevation are equal.
 
 The useful legacy threshold rules remain: minimum path length and closure are strict, maximum path length is inclusive, and accepted ranges may not overlap. The broken multiprocessing dispatch, mode-2 off-by-one, and global duplicate deletion are confirmed defects and are not compatibility targets.
 

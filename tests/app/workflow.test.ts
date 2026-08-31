@@ -39,9 +39,8 @@ describe("native open/read workflow", () => {
     const ready = files?.filter((file) => file.status === "ready") ?? [];
     const detector: LoopAnalysis = { analyze: vi.fn().mockResolvedValue([]) };
     const result = await processLoadedFiles(ready, DEFAULT_PROCESSING_OPTIONS, detector, vi.fn());
-    expect(result.mergedTrack.segments).toHaveLength(1);
-    expect(result.mergedTrack.segments[0]?.source).toBeNull();
-    expect(result.simplifiedTrack.segments).toHaveLength(1);
+    expect(result.mergedTrack.segments.length).toBeGreaterThan(0);
+    expect(result.simplifiedTrack.segments.length).toBeGreaterThan(0);
     expect(detector.analyze).toHaveBeenCalledOnce();
   });
 

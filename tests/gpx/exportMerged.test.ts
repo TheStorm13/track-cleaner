@@ -59,8 +59,8 @@ describe("merged GPX export", () => {
   });
 
   it("exports flattened source points as one segment while retaining point extensions", () => {
-    const first = loaded("first", "first.gpx", `<?xml version="1.0"?><gpx version="1.1" creator="one" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="1" lon="1"/></trkseg></trk></gpx>`);
-    const second = loaded("second", "second.gpx", `<?xml version="1.0"?><gpx version="1.1" creator="two" xmlns="http://www.topografix.com/GPX/1/1" xmlns:vendor="urn:two"><trk><trkseg><trkpt lat="2" lon="2"><extensions><vendor:data/></extensions></trkpt></trkseg></trk></gpx>`);
+    const first = loaded("first", "first.gpx", `<?xml version="1.0"?><gpx version="1.1" creator="one" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="1" lon="1"><time>2026-01-01T00:00:00Z</time></trkpt></trkseg></trk></gpx>`);
+    const second = loaded("second", "second.gpx", `<?xml version="1.0"?><gpx version="1.1" creator="two" xmlns="http://www.topografix.com/GPX/1/1" xmlns:vendor="urn:two"><trk><trkseg><trkpt lat="1.001" lon="1"><time>2026-01-01T01:00:00Z</time><extensions><vendor:data/></extensions></trkpt></trkseg></trk></gpx>`);
     const merged = mergeDocumentTracks([first.document, second.document], false);
     if (merged === null) throw new Error("Expected a merged track.");
     const bytes = serializeMergedResult([first, second], merged);
