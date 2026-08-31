@@ -36,7 +36,7 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $tauriVersion = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
           $packageVersion = (Get-Content package.json | ConvertFrom-Json).version
-          $lockVersion = (Get-Content package-lock.json | ConvertFrom-Json).version
+          $lockVersion = (Get-Content package-lock.json | ConvertFrom-Json -AsHashtable)["version"]
           $cargoVersion = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version = "(.+)"$').Matches[0].Groups[1].Value
           if ($tag -ne "v$tauriVersion" -or $packageVersion -ne $tauriVersion -or $lockVersion -ne $tauriVersion -or $cargoVersion -ne $tauriVersion) {
             throw "Release tag ($tag), Tauri ($tauriVersion), npm ($packageVersion), lockfile ($lockVersion), and Cargo ($cargoVersion) versions must match."
