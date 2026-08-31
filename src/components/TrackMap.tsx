@@ -19,8 +19,8 @@ interface TrackMapProps {
 }
 
 const TRACK_STYLES: Record<TrackLayerVariant, { color: string; weight: number; opacity: number; dashArray?: string }> = {
-  original: { color: "#617b91", weight: 3, opacity: 0.62, dashArray: "8 7" },
-  simplified: { color: "#267965", weight: 4, opacity: 0.88 },
+  original: { color: "#6b7280", weight: 3, opacity: 0.7, dashArray: "8 7" },
+  simplified: { color: "#2563a6", weight: 4, opacity: 0.9 },
   result: { color: "#15937b", weight: 4, opacity: 0.9 },
 };
 
@@ -75,7 +75,7 @@ export function TrackMap({ model, visibility, onLoopToggle, focusedLoop }: Track
           <Polyline
             key={loop.loopId}
             positions={loop.positions}
-            pathOptions={{ className: "loop-map-path", color: loop.selected ? "#a9362d" : "#e96c3c", weight: loop.selected ? 7 : 5, opacity: 0.95 }}
+            pathOptions={{ className: "loop-map-path", color: loop.selected ? "#a9362d" : "#f2b134", weight: loop.selected ? 7 : 5, opacity: 0.95 }}
             eventHandlers={{ click: () => onLoopToggle(loop.loopId) }}
           >
             <Tooltip
