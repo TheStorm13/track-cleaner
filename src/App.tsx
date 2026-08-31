@@ -3,7 +3,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { initialSessionState, sessionReducer } from "./app/sessionReducer";
 import { openAndReadGpxFiles, processLoadedFiles, saveProcessingResult } from "./app/workflow";
 import { ReviewWorkspace } from "./components/ReviewWorkspace";
-import { validateProcessingOptions, type ProcessingOptions } from "./domain/processingOptions";
+import { validateProcessingOptions, type NumericProcessingOptionName } from "./domain/processingOptions";
 import { nativeExportAccess, nativeFileAccess } from "./platform/files";
 import { LoopDetectionCancelledError, LoopDetectorClient } from "./workers/loopDetectorClient";
 
@@ -25,7 +25,7 @@ const HELP_CONTENT: Record<HelpPage, { readonly title: string; readonly sections
     sections: [
       { heading: "Что здесь происходит", text: "Приложение читает выбранные GPX-файлы, проверяет их и готовит единый трек к поиску повторных петель. Исходные файлы остаются без изменений." },
       { heading: "Как пользоваться", text: "Откройте один или несколько файлов, убедитесь, что они отмечены как готовые, задайте шаг упрощения и запустите анализ. Файл с ошибкой можно удалить из списка или заменить." },
-      { heading: "Что можно настроить", text: "Шаг упрощения уменьшает количество точек перед анализом. Чем он больше, тем быстрее обработка, но тем меньше мелких деталей маршрута сохранится." },
+      { heading: "Что можно настроить", text: "Шаг упрощения уменьшает количество точек перед анализом. Флаг «Сохранить сегментную структуру» оставляет исходные разрывы между сегментами. Если он выключен, все точки объединяются в один сегмент: между прежними границами появляются соединения, которые участвуют в упрощении и поиске петель." },
       { heading: "Как получить лучший результат", text: "Загружайте треки одной поездки вместе и начинайте с небольшого шага упрощения. Если анализ идёт слишком долго, увеличивайте значение постепенно." },
     ],
   },
@@ -113,7 +113,7 @@ export function App() {
     }
   }
 
-  function handleOptionChange(field: keyof ProcessingOptions, value: string): void {
+  function handleOptionChange(field: NumericProcessingOptionName, value: string): void {
     dispatch({ type: "option-changed", field, value: value === "" ? Number.NaN : Number(value) });
   }
 
@@ -235,6 +235,15 @@ export function App() {
                     </label>
                   );
                 })}
+                <label className="segment-structure-option">
+                  <input
+                    type="checkbox"
+                    disabled={isBusy}
+                    checked={session.options.preserveSegmentStructure}
+                    onChange={(event) => dispatch({ type: "segment-structure-changed", value: event.currentTarget.checked })}
+                  />
+                  <span>Сохранить сегментную структуру <small>Не соединять разрывы между исходными сегментами</small></span>
+                </label>
               </div>
               <div className="processing-actions">
                 <button className="primary-button" type="button" disabled={isBusy || readyFiles.length === 0} onClick={handleAnalyze}>

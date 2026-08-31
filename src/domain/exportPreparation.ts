@@ -4,7 +4,7 @@ export interface ExportPreparation {
   readonly name: "Merged Track";
   readonly description: string;
   readonly sourceDocumentIds: readonly DocumentId[];
-  readonly orderedSegmentSources: readonly SourceReference[];
+  readonly orderedSegmentSources: readonly (SourceReference | null)[];
   readonly retainedPointSources: readonly SourceReference[];
   readonly removedSourceNodeIdsByDocument: ReadonlyMap<DocumentId, ReadonlySet<string>>;
 }

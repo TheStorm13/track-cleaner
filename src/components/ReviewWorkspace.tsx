@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildMapGeometry, buildMapViewModel } from "../app/mapViewModel";
 import type { ProcessingResult } from "../app/sessionReducer";
 import type { LoopId } from "../domain/model";
-import type { ProcessingOptionIssue, ProcessingOptions } from "../domain/processingOptions";
+import type { NumericProcessingOptionName, ProcessingOptionIssue, ProcessingOptions } from "../domain/processingOptions";
 import { TrackMap, type MapLayerVisibility } from "./TrackMap";
 
 interface ReviewWorkspaceProps {
@@ -12,7 +12,7 @@ interface ReviewWorkspaceProps {
   readonly options: ProcessingOptions;
   readonly optionIssues: readonly ProcessingOptionIssue[];
   readonly onLoopToggle: (id: LoopId) => void;
-  readonly onOptionChange: (field: keyof ProcessingOptions, value: string) => void;
+  readonly onOptionChange: (field: NumericProcessingOptionName, value: string) => void;
   readonly onAnalyze: () => void;
   readonly onCancelAnalyze: () => void;
   readonly onOpenFiles: () => void;

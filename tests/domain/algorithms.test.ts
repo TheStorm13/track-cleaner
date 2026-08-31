@@ -72,6 +72,7 @@ describe("processing options", () => {
       minimumLoopLengthMetres: 100,
       maximumLoopLengthMetres: 50,
       loopClosureThresholdMetres: -1,
+      preserveSegmentStructure: false,
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -119,6 +120,19 @@ describe("sorting and merging", () => {
     expect(result?.description).toBe("Merged from 2 tracks");
     expect(result?.segments.map((item) => item.points.length)).toEqual([2, 1, 1, 2]);
     expect(result?.sourceDocumentIds).toEqual(["first", "second"]);
+  });
+
+  it("flattens source segments in the same deterministic order when structure is not preserved", () => {
+    const first = fixtureDocument("gpx-1.0-metadata-routes.gpx", "first");
+    const second = fixtureDocument("gpx-1.1-extensions.gpx", "second");
+    const sourcePointIds = [first, second].flatMap((document) =>
+      document.tracks.flatMap((track) => track.segments.flatMap((item) => item.points.map((item) => item.id))),
+    );
+    const result = mergeDocumentTracks([first, second], false);
+
+    expect(result?.segments).toHaveLength(1);
+    expect(result?.segments[0]?.source).toBeNull();
+    expect(result?.segments[0]?.points.map((item) => item.id)).toEqual(sourcePointIds);
   });
 });
 

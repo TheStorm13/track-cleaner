@@ -136,6 +136,7 @@ export function serializeMergedResult(
   const roots = orderedFiles.map(rootNode);
   const namespacePlan = importedPrefixMaps(orderedFiles, roots);
   const contexts: DocumentContext[] = orderedFiles.map((file, index) => ({ file, root: roots[index] as OrderedXmlNode, prefixMap: namespacePlan.maps[index] as ReadonlyMap<string, string>, nodeIds: sourceNodeLookup(file) }));
+  const contextsByDocumentId = new Map(contexts.map((context) => [context.file.id, context]));
   const primary = contexts[0] as DocumentContext;
   const retainedPointIds = new Map<string, Set<string>>();
   for (const segment of resultTrack.segments) for (const point of segment.points) {
@@ -147,17 +148,50 @@ export function serializeMergedResult(
   const mergedTrackChildren: OrderedXmlNode[] = [element("name", "Merged Track")];
   const sourceTracks: { context: DocumentContext; node: OrderedXmlNode }[] = [];
   const seenTracks = new Set<string>();
+  const addSourceTrack = (context: DocumentContext, sourceNodeId: string): void => {
+    const key = `${context.file.id}:${sourceNodeId}`;
+    if (seenTracks.has(key)) return;
+    const node = context.file.source.sourceNodes.get(sourceNodeId as `xml-${number}`);
+    if (node !== undefined) sourceTracks.push({ context, node });
+    seenTracks.add(key);
+  };
   for (const segment of resultTrack.segments) {
-    const context = contexts.find((candidate) => candidate.file.id === segment.source.documentId);
-    const segmentNode = context?.file.source.sourceNodes.get(segment.source.nodeId as `xml-${number}`);
-    if (context === undefined || segmentNode === undefined) throw new Error(`Missing source segment ${segment.source.nodeId}.`);
+    if (segment.source === null) {
+      const pointNodes = segment.points.map((point) => {
+        const context = contextsByDocumentId.get(point.source.documentId);
+        const pointNode = context?.file.source.sourceNodes.get(point.source.nodeId as `xml-${number}`);
+        if (context === undefined || pointNode === undefined) throw new Error(`Missing source point ${point.source.nodeId}.`);
+        const cloned = cloneImported(pointNode, context.prefixMap);
+        if (cloned === null) throw new Error(`Unable to clone source point ${point.source.nodeId}.`);
+        return cloned;
+      });
+      const segmentExtensionContent: OrderedXmlNode[] = [];
+      for (const context of contexts) {
+        for (const track of context.file.source.projection.tracks) {
+          addSourceTrack(context, track.sourceNodeId);
+          for (const sourceSegment of track.segments) {
+            const segmentNode = context.file.source.sourceNodes.get(sourceSegment.sourceNodeId);
+            if (segmentNode !== undefined) {
+              segmentExtensionContent.push(...extensionChildren(segmentNode)
+                .map((item) => cloneImported(item, context.prefixMap))
+                .filter((item): item is OrderedXmlNode => item !== null));
+            }
+          }
+        }
+      }
+      if (segmentExtensionContent.length > 0) pointNodes.push({ extensions: segmentExtensionContent });
+      mergedTrackChildren.push({ trkseg: pointNodes });
+      continue;
+    }
+    const source = segment.source;
+    const context = contextsByDocumentId.get(source.documentId);
+    const segmentNode = context?.file.source.sourceNodes.get(source.nodeId as `xml-${number}`);
+    if (context === undefined || segmentNode === undefined) throw new Error(`Missing source segment ${source.nodeId}.`);
     for (const track of context.file.source.projection.tracks) {
-      if (!track.segments.some((candidate) => candidate.sourceNodeId === segment.source.nodeId)) continue;
+      if (!track.segments.some((candidate) => candidate.sourceNodeId === source.nodeId)) continue;
       const key = `${context.file.id}:${track.sourceNodeId}`;
       if (!seenTracks.has(key)) {
-        const node = context.file.source.sourceNodes.get(track.sourceNodeId);
-        if (node !== undefined) sourceTracks.push({ context, node });
-        seenTracks.add(key);
+        addSourceTrack(context, track.sourceNodeId);
       }
       break;
     }

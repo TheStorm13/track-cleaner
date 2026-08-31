@@ -58,6 +58,22 @@ describe("merged GPX export", () => {
     }
   });
 
+  it("exports flattened source points as one segment while retaining point extensions", () => {
+    const first = loaded("first", "first.gpx", `<?xml version="1.0"?><gpx version="1.1" creator="one" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="1" lon="1"/></trkseg></trk></gpx>`);
+    const second = loaded("second", "second.gpx", `<?xml version="1.0"?><gpx version="1.1" creator="two" xmlns="http://www.topografix.com/GPX/1/1" xmlns:vendor="urn:two"><trk><trkseg><trkpt lat="2" lon="2"><extensions><vendor:data/></extensions></trkpt></trkseg></trk></gpx>`);
+    const merged = mergeDocumentTracks([first.document, second.document], false);
+    if (merged === null) throw new Error("Expected a merged track.");
+    const bytes = serializeMergedResult([first, second], merged);
+    const text = new TextDecoder().decode(bytes);
+    const reparsed = parseGpxBytes(bytes);
+
+    expect(reparsed.ok).toBe(true);
+    if (!reparsed.ok) return;
+    expect(reparsed.document.projection.tracks[0]?.segments).toHaveLength(1);
+    expect(reparsed.document.projection.tracks[0]?.segments[0]?.points).toHaveLength(2);
+    expect(text).toContain("<vendor:data");
+  });
+
   it("exports the compatible mixed-version corpus to reparsable UTF-8", () => {
     const names = ["gpx-1.1-extensions.gpx", "gpx-1.0-metadata-routes.gpx", "edge-values.gpx", "loop-semantics.gpx"];
     const files = names.map((name, index) => loaded(`doc-${index}`, name, readFileSync(resolve("tests/fixtures/gpx", name), "utf8")));

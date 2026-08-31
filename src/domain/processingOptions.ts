@@ -3,6 +3,7 @@ export interface ProcessingOptions {
   readonly minimumLoopLengthMetres: number;
   readonly maximumLoopLengthMetres: number;
   readonly loopClosureThresholdMetres: number;
+  readonly preserveSegmentStructure: boolean;
 }
 
 export const DEFAULT_PROCESSING_OPTIONS: ProcessingOptions = {
@@ -10,9 +11,11 @@ export const DEFAULT_PROCESSING_OPTIONS: ProcessingOptions = {
   minimumLoopLengthMetres: 50,
   maximumLoopLengthMetres: 1000,
   loopClosureThresholdMetres: 25,
+  preserveSegmentStructure: false,
 };
 
 export type ProcessingOptionName = keyof ProcessingOptions;
+export type NumericProcessingOptionName = Exclude<ProcessingOptionName, "preserveSegmentStructure">;
 
 export interface ProcessingOptionIssue {
   readonly field: ProcessingOptionName;
@@ -25,7 +28,13 @@ export type ProcessingOptionsValidation =
 
 export function validateProcessingOptions(options: ProcessingOptions): ProcessingOptionsValidation {
   const issues: ProcessingOptionIssue[] = [];
-  for (const [field, value] of Object.entries(options) as [ProcessingOptionName, number][]) {
+  const numericOptions: readonly [NumericProcessingOptionName, number][] = [
+    ["simplifyDistanceMetres", options.simplifyDistanceMetres],
+    ["minimumLoopLengthMetres", options.minimumLoopLengthMetres],
+    ["maximumLoopLengthMetres", options.maximumLoopLengthMetres],
+    ["loopClosureThresholdMetres", options.loopClosureThresholdMetres],
+  ];
+  for (const [field, value] of numericOptions) {
     if (!Number.isFinite(value)) {
       issues.push({ field, message: "Введите конечное число." });
     } else if (value < 0) {

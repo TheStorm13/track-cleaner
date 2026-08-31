@@ -23,7 +23,7 @@ export interface TrackPoint {
 
 export interface TrackSegment {
   readonly id: SegmentId;
-  readonly source: SourceReference;
+  readonly source: SourceReference | null;
   readonly points: readonly TrackPoint[];
 }
 

@@ -89,7 +89,7 @@ export async function processLoadedFiles(
     throw new Error("Processing options are invalid.");
   }
   const sorted = sortDocumentsNewestFirst(files.map((file) => file.document));
-  const mergedTrack = mergeDocumentTracks(sorted);
+  const mergedTrack = mergeDocumentTracks(sorted, validation.value.preserveSegmentStructure);
   if (mergedTrack === null || mergedTrack.segments.length === 0) {
     throw new Error("The selected files contain no track segments to analyze.");
   }

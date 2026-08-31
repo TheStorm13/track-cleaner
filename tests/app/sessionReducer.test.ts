@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { initialSessionState, sessionReducer } from "../../src/app/sessionReducer";
 
 describe("session reducer", () => {
+  it("joins source segments by default and can enable structure preservation", () => {
+    expect(initialSessionState.options.preserveSegmentStructure).toBe(false);
+    const state = sessionReducer(initialSessionState, { type: "segment-structure-changed", value: true });
+    expect(state.options.preserveSegmentStructure).toBe(true);
+  });
+
   it("preserves a per-file failure", () => {
     const failedFile = { id: "document-1", path: "/chosen/bad.gpx", name: "bad.gpx", status: "error" as const, code: "GPX_PARSE_ERROR" as const, message: "Malformed XML", diagnostics: [] };
     const state = sessionReducer(sessionReducer(initialSessionState, { type: "loading-started" }), { type: "loading-finished", files: [failedFile] });

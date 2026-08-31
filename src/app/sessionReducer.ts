@@ -1,6 +1,7 @@
 import type { DetectedLoop, DomainDocument, LoopId, MergedTrack } from "../domain/model";
 import {
   DEFAULT_PROCESSING_OPTIONS,
+  type NumericProcessingOptionName,
   type ProcessingOptionIssue,
   type ProcessingOptions,
 } from "../domain/processingOptions";
@@ -72,7 +73,8 @@ export type SessionAction =
   | { readonly type: "loading-started" }
   | { readonly type: "loading-finished"; readonly files: readonly SessionFile[] }
   | { readonly type: "loading-failed"; readonly error: AppError }
-  | { readonly type: "option-changed"; readonly field: keyof ProcessingOptions; readonly value: number }
+  | { readonly type: "option-changed"; readonly field: NumericProcessingOptionName; readonly value: number }
+  | { readonly type: "segment-structure-changed"; readonly value: boolean }
   | { readonly type: "validation-failed"; readonly issues: readonly ProcessingOptionIssue[] }
   | { readonly type: "processing-started"; readonly options: ProcessingOptions }
   | { readonly type: "processing-progress"; readonly completed: number; readonly total: number }
@@ -108,6 +110,11 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         ...state,
         options: { ...state.options, [action.field]: action.value },
         optionIssues: state.optionIssues.filter((issue) => issue.field !== action.field),
+      };
+    case "segment-structure-changed":
+      return {
+        ...state,
+        options: { ...state.options, preserveSegmentStructure: action.value },
       };
     case "validation-failed":
       return { ...state, optionIssues: action.issues };
