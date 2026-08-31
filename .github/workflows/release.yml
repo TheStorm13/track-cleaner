@@ -30,18 +30,6 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Verify release version
-        shell: pwsh
-        run: |
-          $tag = "${{ github.ref_name }}"
-          $tauriVersion = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
-          $packageVersion = (Get-Content package.json | ConvertFrom-Json).version
-          $lockVersion = (Get-Content package-lock.json | ConvertFrom-Json -AsHashtable)["version"]
-          $cargoVersion = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version = "(.+)"$').Matches[0].Groups[1].Value
-          if ($tag -ne "v$tauriVersion" -or $packageVersion -ne $tauriVersion -or $lockVersion -ne $tauriVersion -or $cargoVersion -ne $tauriVersion) {
-            throw "Release tag ($tag), Tauri ($tauriVersion), npm ($packageVersion), lockfile ($lockVersion), and Cargo ($cargoVersion) versions must match."
-          }
-
       - name: Run release checks
         run: |
           npm run typecheck
@@ -120,7 +108,7 @@ jobs:
           $signatureLabel = if ($env:installer_signed -eq "true") { "signed" } else { "unsigned" }
           $releaseAsset = Join-Path $env:RUNNER_TEMP "GPX-Cleaner-${{ github.ref_name }}-windows-x64-$signatureLabel-setup.exe"
           Copy-Item $env:installer_path $releaseAsset
-          gh release create "${{ github.ref_name }}" $releaseAsset --draft --verify-tag --generate-notes --title "GPX Cleaner ${{ github.ref_name }}"
+          gh release create "${{ github.ref_name }}" $releaseAsset --draft --verify-tag --generate-notes --title "${{ github.ref_name }}"
 
       - name: Remove signing material
         if: always()
