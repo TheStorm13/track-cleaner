@@ -29,13 +29,16 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "publisher": "Track Cleaner contributors",
+    "copyright": "Copyright © 2026 Track Cleaner contributors",
     "shortDescription": "Clean and review GPX tracks",
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
       },
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "languages": ["Russian", "English"]
       }
     }
   }
